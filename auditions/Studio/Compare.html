@@ -1,0 +1,66 @@
+﻿<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenSynthRack · Blind listening room</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f3ede4;background:radial-gradient(ellipse at 80% 0,#253c40,transparent 65%),#11191e;min-height:100vh;font:17px/1.55 system-ui;display:grid;place-items:center}
+main{width:min(92%,35rem);padding:3rem 0}small{color:#97d7c7;letter-spacing:.22em}h1{font:normal clamp(2.4rem,8vw,4rem)/1.05 Georgia;margin:.5em 0}p{color:#c0ced0}
+section{display:flex;gap:12px;margin:2rem 0 1rem}button{font:inherit;cursor:pointer;background:#172326;color:inherit;border:1px solid #75918f;border-radius:8px;padding:.65em 1em}section button{flex:1;font:2.6rem Georgia}button[aria-pressed=true]{background:#b9ebd8;color:#142327}button:hover{border-color:white}
+input{width:100%;accent-color:#b9ebd8}footer{margin-top:1.8em;display:flex;gap:.7rem;flex-wrap:wrap}output{color:#eec896;font-variant-numeric:tabular-nums}strong{display:block;margin-top:1em}
+</style>
+<main>
+<small>OPENSYNTHRACK &nbsp; / &nbsp; HEADPHONES</small>
+<h1>Two takes in the dark</h1>
+<p>Which voice do you find yourself waiting for? Listen for a minute, then try the other piece. Switch mid-phrase to hear the same moment in both.</p>
+<section><button aria-pressed="true">A</button><button aria-pressed="false">B</button></section>
+<input type="range" min="0" max="60" step=".1" value="0" aria-label="Position in seconds">
+<output>0:00 / 1:00</output>
+<footer><button id="play">Play</button><button id="restart">From start</button><button id="reveal">Reveal titles</button></footer>
+<strong aria-live="polite"></strong>
+<p>First minute of each recording, matched by average signal level. Reload to shuffle the labels.</p>
+</main>
+<script>
+const $=q=>document.querySelector(q), choices=[...document.querySelectorAll('section button')];
+const tracks=[['The Undertow',.89306],['The Bell Below',1]];
+if(Math.random()<.5)tracks.reverse();
+const pair=tracks.map(([name,gain])=>{
+ const a=new Audio(encodeURI(name+'.wav'));
+ a.volume=gain;
+ a.onerror=()=>{$('strong').textContent='Keep this page beside both WAV files and open it in Chrome.'};
+ return a;
+});
+let i=0;
+const slider=$('input');
+function show(t){
+ slider.value=t;
+ $('output').textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+' / 1:00';
+}
+function stop(){pair[i].pause();$('#play').textContent='Play'}
+function start(){
+ const a=pair[i];
+ if(a.currentTime>=59.99)a.currentTime=0;
+ $('#play').textContent='Pause';
+ a.play().catch(e=>{if(a===pair[i]&&e.name!=='AbortError'){stop();$('strong').textContent=e.message}});
+}
+choices.forEach((b,j)=>b.onclick=()=>{
+ if(i===j)return;
+ const t=pair[i].currentTime, resume=!pair[i].paused;
+ stop();i=j;pair[i].currentTime=t;
+ choices.forEach((c,k)=>c.setAttribute('aria-pressed',String(i===k)));
+ if(resume)start();
+});
+$('#play').onclick=()=>pair[i].paused?start():stop();
+$('#restart').onclick=()=>{pair[i].currentTime=0;show(0);start()};
+$('#reveal').onclick=()=>{$('strong').textContent='A · '+tracks[0][0]+'     /     B · '+tracks[1][0]};
+slider.oninput=()=>{pair[i].currentTime=+slider.value;show(+slider.value)};
+function draw(){
+ const a=pair[i],t=a.currentTime;
+ a.volume=tracks[i][1]*(tracks[i][0]==='The Bell Below'?Math.max(0,Math.min(1,(60-t)/.7)):1);
+ if(t>=60||a.ended){stop();show(60)}else if(!a.paused)show(t);
+ requestAnimationFrame(draw);
+}
+pair.forEach(a=>a.ontimeupdate=()=>{if(a===pair[i]&&a.currentTime>=60)stop()});
+draw();
+</script>
+</html>

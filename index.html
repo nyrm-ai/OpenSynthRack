@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101717">
+  <meta name="description" content="Make evolving music with an offline modular synthesizer. Listen to a score, open its patch and change the way it plays.">
+  <title>OpenSynthRack · A modular synthesizer for evolving music</title>
+  <link rel="stylesheet" href="listening/room.css">
+  <script defer src="listening/peaks.js"></script>
+  <script defer src="listening/room.js"></script>
+</head>
+<body>
+  <header>
+    <a class="logo" href="index.html" aria-label="OpenSynthRack home">
+      <svg width="42" height="38" viewBox="0 0 48 44" fill="none" aria-hidden="true">
+        <path d="M1 22 Q7 22 10 11 T19 22 T28 22 T37 22 Q40 30 47 22 M1 22 Q7 22 10 33 T19 22 T28 22 T37 22 Q40 14 47 22" stroke="currentColor" stroke-width="2.8"/>
+      </svg>OpenSynthRack
+    </a>
+    <a class="studio" href="PLAY.html">Open studio <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="headline">
+      <div>
+        <div class="eyebrow">Modular synthesizer <span> / </span> 0.4.0</div>
+        <h1 id="headline">Patch a sound.<br><em>Let it evolve.</em></h1>
+        <p>Give a piano a memory. Teach a string to answer it. Build a score that can keep playing for hours, or follow a player through a game.</p>
+        <p class="caption">Free and open source. Runs offline in Chrome.</p>
+      </div>
+      <div class="deck">
+        <div class="topline"><h2>Listening room</h2><span>48 kHz · Stereo</span></div>
+        <div class="panel">
+          <audio preload="none"></audio>
+          <div class="controls">
+            <button type="button" id="listen" aria-label="Play excerpt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3L21 12L6 21Z"/></svg></button>
+            <div class="wave">
+              <svg viewBox="0 0 480 90" preserveAspectRatio="none" aria-hidden="true">
+                <defs><clipPath id="played"><rect width="0" height="90"/></clipPath></defs>
+                <path id="bars" stroke="#58716e" stroke-width="2.5"/>
+                <use href="#bars" stroke="#a4f1d3" clip-path="url(#played)"/>
+              </svg>
+              <input type="range" id="seek" aria-label="Position in excerpt" min="0" max="180" value="0" step="1">
+            </div>
+          </div>
+          <div class="time"><span id="elapsed">0:00</span><span id="length">3:00</span></div>
+        </div>
+        <div class="tracks" aria-label="Choose a recording" role="group">
+          <button aria-pressed="true" data-patch="x67" data-file="The House Remembers" data-seconds="180" data-note="Listen for the low string turning the piano’s first four notes upside down."><span>01</span>The House Remembers</button>
+          <button aria-pressed="false" data-patch="x67" data-file="The House Remembers - Return" data-seconds="36" data-note="Half an hour later, a breath instrument brings the opening back at half speed."><span>02</span>The return at 30 minutes</button>
+          <button aria-pressed="false" data-patch="x59" data-file="The Bell Below" data-seconds="120" data-note="Three voices take turns. Follow the low bell as the harmony slips beneath them."><span>03</span>The Bell Below</button>
+          <button aria-pressed="false" data-patch="the-undertow" data-file="The Undertow" data-seconds="60" data-note="Try headphones. A slow pulse moves between your ears while the drone changes key."><span>04</span>The Undertow</button>
+        </div>
+        <p id="note" aria-live="polite"></p>
+        <a id="patch" href="PLAY.html#x67">Open this patch <span aria-hidden="true">→</span></a>
+        <noscript>Turn on JavaScript for the player and studio. <a href="auditions/Studio/The%20House%20Remembers.wav">Listen to the opening WAV</a></noscript>
+      </div>
+    </section>
+    <nav aria-label="Explore the studio">
+      <a href="PLAY.html#x36"><span>01 / Learn</span>Change one sound <b>↗</b><small>Switch A and B to take the rasp out of a bass line. Follow the cable to find out why.</small></a>
+      <a href="PLAY.html#x60"><span>02 / Compose</span>Pass a melody around <b>↗</b><small>Open a score and see how different players share a tune.</small></a>
+      <a href="auditions/Studio/Compare.html"><span>03 / Listen</span>Take a blind test <b>↗</b><small>Switch between two pieces on headphones and pick a favorite before revealing their names.</small></a>
+    </nav>
+  </main>
+  <footer><span>OpenSynthRack</span><a href="LICENSE">MIT license</a></footer>
+</body>
+</html>

@@ -1,0 +1,22 @@
+OpenSynthRack 0.4.0
+
+Extract the entire ZIP into one folder. Open PLAY.html in desktop Chrome.
+Start at a low volume and press Play. The studio works offline.
+
+Try Examples and search for x67 to play The House Remembers. Listen for the
+low string imitating the piano. Turn How far back? and hear the choir change.
+For a first build, open Learn and choose First melody.
+
+Use Save to download a project file. Keep it along with your recordings.
+Open will also read your older Stillwell project files. Moving folders or
+switching browsers can leave recovery data and presets behind.
+
+Microphone or audio interface input is optional. With Python 3.8+ installed,
+run Start-OpenSynthRack.bat on Windows or python3 serve.py from this folder.
+Visit http://127.0.0.1:8765/PLAY.html in Chrome and allow input when prompted.
+Close the server with Ctrl+C. The studio does not send your music anywhere.
+
+OpenSynthRack is distributed under the MIT license. See LICENSE.
+Your own music requires no attribution or royalties to OpenSynthRack.
+Use samples you have permission to use. Keep the MIT notice when you
+distribute the runtime, including as part of a game cartridge.

@@ -1,0 +1,1028 @@
+{
+  "version": 2,
+  "name": "The Bell Below",
+  "description": "Headphones. Listen for three knocks, a falling reply and a high voice that steals the last note. The foundations alternate between E and G. Raise Intensity to let the upper voices crowd the room.",
+  "seed": 712953,
+  "bpm": 68,
+  "swing": 0.075,
+  "intensity": 0.5,
+  "master": 0.83,
+  "shelves": [
+    {
+      "id": "s1",
+      "name": "The doors"
+    },
+    {
+      "id": "s2",
+      "name": "Under the floor"
+    },
+    {
+      "id": "s3",
+      "name": "I   Three knocks"
+    },
+    {
+      "id": "s4",
+      "name": "II   Behind the wall"
+    },
+    {
+      "id": "s5",
+      "name": "III   The eavesdropper"
+    },
+    {
+      "id": "s6",
+      "name": "Two sides of the door"
+    }
+  ],
+  "modules": [
+    {
+      "id": "time",
+      "type": "clock",
+      "name": "Uneven footsteps",
+      "params": {
+        "division": 1
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s1"
+    },
+    {
+      "id": "arc",
+      "type": "arrange",
+      "name": "Two rooms",
+      "params": {
+        "fade": 1.5,
+        "follow": 0.75
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s1",
+      "scenes": [
+        {
+          "name": "Knock",
+          "bars": 4,
+          "level": 0.28,
+          "density": 0.92,
+          "color": 0.15,
+          "transpose": 0,
+          "weights": [
+            0,
+            5,
+            0,
+            3,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "Someone inside",
+          "bars": 6,
+          "level": 0.5,
+          "density": 0.82,
+          "color": 0.52,
+          "transpose": 3,
+          "weights": [
+            2,
+            0,
+            5,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "name": "Through the wall",
+          "bars": 5,
+          "level": 0.76,
+          "density": 0.6,
+          "color": 0.84,
+          "transpose": 0,
+          "weights": [
+            0,
+            2,
+            0,
+            5,
+            0,
+            3
+          ]
+        },
+        {
+          "name": "The wrong name",
+          "bars": 7,
+          "level": 0.88,
+          "density": 0.96,
+          "color": 0.94,
+          "transpose": 3,
+          "weights": [
+            1,
+            0,
+            2,
+            0,
+            6,
+            0
+          ]
+        },
+        {
+          "name": "Wait",
+          "bars": 3,
+          "level": 0.14,
+          "density": 0.32,
+          "color": 0.08,
+          "transpose": 0,
+          "weights": [
+            0,
+            5,
+            0,
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "name": "No answer",
+          "bars": 5,
+          "level": 0.36,
+          "density": 0.52,
+          "color": 0.32,
+          "transpose": 3,
+          "weights": [
+            5,
+            0,
+            4,
+            0,
+            3,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tide",
+      "type": "slow",
+      "name": "Air in the room",
+      "params": {
+        "rate": 0.0073,
+        "wave": 0,
+        "depth": 0.7,
+        "phase": 0.66
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s1"
+    },
+    {
+      "id": "wind",
+      "type": "chaos",
+      "name": "Friction",
+      "params": {
+        "rate": 0.084,
+        "depth": 0.38
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s1"
+    },
+    {
+      "id": "floor",
+      "type": "harmony",
+      "name": "E + scene shift",
+      "params": {
+        "rootA": 40,
+        "rootB": 40,
+        "voicing": 0,
+        "morph": 0,
+        "binaural": 3.2,
+        "bloom": 0.28
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s2"
+    },
+    {
+      "id": "bed",
+      "type": "output",
+      "name": "Foundation",
+      "params": {
+        "level": 0.36,
+        "width": 1
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s2"
+    },
+    {
+      "id": "hesitate",
+      "type": "seq",
+      "name": "Courage",
+      "params": {
+        "length": 7,
+        "gate": 0.5,
+        "tune": 0,
+        "fill": 0
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s3",
+      "steps": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "chance": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "accents": [
+        1,
+        0.9,
+        0.85,
+        0.65,
+        0.23,
+        0.94,
+        0.78,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "knock",
+      "type": "seq",
+      "name": "E   B   F to E",
+      "params": {
+        "length": 16,
+        "gate": 0.71,
+        "tune": 0,
+        "fill": 0
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s3",
+      "steps": [
+        52,
+        null,
+        null,
+        59,
+        null,
+        53,
+        52,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        50,
+        null,
+        null
+      ],
+      "chance": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0.86,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0.23,
+        1,
+        1
+      ],
+      "accents": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0.67,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0.4,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "wood",
+      "type": "pluck",
+      "name": "Hollow wood",
+      "params": {
+        "tune": 0,
+        "decay": 4.8,
+        "color": 0.32
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s3"
+    },
+    {
+      "id": "bow",
+      "type": "table",
+      "name": "Horsehair",
+      "params": {
+        "tune": -12,
+        "scan": 0.21,
+        "warp": 0.06
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s3"
+    },
+    {
+      "id": "pull",
+      "type": "env",
+      "name": "Draw the bow",
+      "params": {
+        "attack": 0.24,
+        "decay": 0.58,
+        "sustain": 0.57,
+        "release": 1.45
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s3"
+    },
+    {
+      "id": "body",
+      "type": "vca",
+      "name": "Cellar",
+      "params": {
+        "gain": 0.61,
+        "bias": 0
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s3"
+    },
+    {
+      "id": "dark",
+      "type": "ladder",
+      "name": "Felt",
+      "params": {
+        "cutoff": 370,
+        "res": 0.18,
+        "drive": 0.16,
+        "depth": 1.15
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s3"
+    },
+    {
+      "id": "reply",
+      "type": "seq",
+      "name": "Bb   A   G to D",
+      "params": {
+        "length": 16,
+        "gate": 0.8,
+        "tune": 0,
+        "fill": 0.16
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s4",
+      "steps": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        70,
+        70,
+        null,
+        69,
+        67,
+        null,
+        62,
+        null,
+        66
+      ],
+      "chance": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0.52,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0.88,
+        1,
+        0.36
+      ],
+      "accents": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0.46,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0.8,
+        1,
+        0.42
+      ]
+    },
+    {
+      "id": "wire",
+      "type": "pluck",
+      "name": "Copper wire",
+      "params": {
+        "tune": 0,
+        "decay": 5.8,
+        "color": 0.49
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s4"
+    },
+    {
+      "id": "glass",
+      "type": "fm",
+      "name": "Blown glass",
+      "params": {
+        "tune": 0,
+        "ratio": 2.01,
+        "index": 0.15
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s4"
+    },
+    {
+      "id": "lips",
+      "type": "env",
+      "name": "After the strike",
+      "params": {
+        "attack": 0.105,
+        "decay": 0.41,
+        "sustain": 0.34,
+        "release": 1.62
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s4"
+    },
+    {
+      "id": "answer",
+      "type": "vca",
+      "name": "Air",
+      "params": {
+        "gain": 0.41,
+        "bias": 0
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s4"
+    },
+    {
+      "id": "borrow",
+      "type": "seq",
+      "name": "Borrow a fifth",
+      "params": {
+        "length": 11,
+        "gate": 0.5,
+        "tune": 0,
+        "fill": 0
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s5",
+      "steps": [
+        60,
+        60,
+        60,
+        65,
+        60,
+        55,
+        60,
+        60,
+        65,
+        60,
+        60,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "chance": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "accents": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "stolen",
+      "type": "seq",
+      "name": "A broken mirror",
+      "params": {
+        "length": 13,
+        "gate": 0.49,
+        "tune": 0,
+        "fill": 0.13
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s5",
+      "steps": [
+        null,
+        null,
+        76,
+        null,
+        77,
+        null,
+        null,
+        null,
+        71,
+        null,
+        74,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "chance": [
+        1,
+        1,
+        0.57,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0.8,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "accents": [
+        1,
+        1,
+        0.5,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0.68,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "star",
+      "type": "pluck",
+      "name": "Fine silver",
+      "params": {
+        "tune": 0,
+        "decay": 6.9,
+        "color": 0.56
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s5"
+    },
+    {
+      "id": "halo",
+      "type": "shimmer",
+      "name": "Ice",
+      "params": {
+        "lift": 0.52,
+        "decay": 0.72,
+        "tone": 0.43,
+        "blend": 0.41
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s5"
+    },
+    {
+      "id": "near",
+      "type": "mix",
+      "name": "Near side",
+      "params": {
+        "a": 0.82,
+        "b": 0.54,
+        "c": 0.27,
+        "d": 0.22
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s6"
+    },
+    {
+      "id": "far",
+      "type": "mix",
+      "name": "Far side",
+      "params": {
+        "a": 0.77,
+        "b": 0.39,
+        "c": 0.45,
+        "d": 0.23
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s6"
+    },
+    {
+      "id": "stone",
+      "type": "echo",
+      "name": "Stone",
+      "params": {
+        "seconds": 0.662,
+        "feedback": 0.39,
+        "wet": 0.29,
+        "hall": 0.78
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s6"
+    },
+    {
+      "id": "iron",
+      "type": "echo",
+      "name": "Iron",
+      "params": {
+        "seconds": 0.441,
+        "feedback": 0.34,
+        "wet": 0.23,
+        "hall": 0.84
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s6"
+    },
+    {
+      "id": "left",
+      "type": "output",
+      "name": "At the door",
+      "params": {
+        "level": 0.67,
+        "width": 0.84
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s6"
+    },
+    {
+      "id": "right",
+      "type": "output",
+      "name": "In the room",
+      "params": {
+        "level": 0.66,
+        "width": 0.92
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s6"
+    },
+    {
+      "id": "doors",
+      "type": "output",
+      "name": "Across the threshold",
+      "params": {
+        "level": 0.24,
+        "width": 1
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s6"
+    }
+  ],
+  "cables": [
+    [
+      "arc.pitch",
+      "floor.cv"
+    ],
+    [
+      "tide.out",
+      "floor.swell"
+    ],
+    [
+      "floor.left",
+      "bed.left"
+    ],
+    [
+      "floor.right",
+      "bed.right"
+    ],
+    [
+      "time.bar",
+      "hesitate.clock"
+    ],
+    [
+      "time.tick",
+      "knock.clock"
+    ],
+    [
+      "hesitate.accent",
+      "knock.density"
+    ],
+    [
+      "knock.pitch",
+      "wood.pitch"
+    ],
+    [
+      "knock.gate",
+      "wood.gate"
+    ],
+    [
+      "knock.accent",
+      "wood.vel"
+    ],
+    [
+      "knock.pitch",
+      "bow.pitch"
+    ],
+    [
+      "wind.x",
+      "bow.scanCV"
+    ],
+    [
+      "knock.gate",
+      "pull.gate"
+    ],
+    [
+      "bow.out",
+      "body.in"
+    ],
+    [
+      "pull.out",
+      "body.level"
+    ],
+    [
+      "body.out",
+      "dark.in"
+    ],
+    [
+      "arc.color",
+      "dark.cv"
+    ],
+    [
+      "time.tick",
+      "reply.clock"
+    ],
+    [
+      "arc.density",
+      "reply.density"
+    ],
+    [
+      "reply.pitch",
+      "wire.pitch"
+    ],
+    [
+      "reply.gate",
+      "wire.gate"
+    ],
+    [
+      "reply.accent",
+      "wire.vel"
+    ],
+    [
+      "reply.pitch",
+      "glass.pitch"
+    ],
+    [
+      "reply.gate",
+      "lips.gate"
+    ],
+    [
+      "glass.out",
+      "answer.in"
+    ],
+    [
+      "lips.out",
+      "answer.level"
+    ],
+    [
+      "time.bar",
+      "borrow.clock"
+    ],
+    [
+      "time.tick",
+      "stolen.clock"
+    ],
+    [
+      "arc.color",
+      "stolen.density"
+    ],
+    [
+      "borrow.pitch",
+      "stolen.transpose"
+    ],
+    [
+      "stolen.pitch",
+      "star.pitch"
+    ],
+    [
+      "stolen.gate",
+      "star.gate"
+    ],
+    [
+      "stolen.accent",
+      "star.vel"
+    ],
+    [
+      "star.out",
+      "halo.in"
+    ],
+    [
+      "wind.y",
+      "halo.cv"
+    ],
+    [
+      "wood.out",
+      "near.a"
+    ],
+    [
+      "dark.out",
+      "near.b"
+    ],
+    [
+      "answer.out",
+      "near.c"
+    ],
+    [
+      "halo.out",
+      "near.d"
+    ],
+    [
+      "wire.out",
+      "far.a"
+    ],
+    [
+      "answer.out",
+      "far.b"
+    ],
+    [
+      "halo.out",
+      "far.c"
+    ],
+    [
+      "dark.out",
+      "far.d"
+    ],
+    [
+      "near.sum",
+      "stone.in"
+    ],
+    [
+      "far.sum",
+      "iron.in"
+    ],
+    [
+      "stone.left",
+      "left.left"
+    ],
+    [
+      "stone.right",
+      "left.right"
+    ],
+    [
+      "iron.right",
+      "right.left"
+    ],
+    [
+      "iron.left",
+      "right.right"
+    ],
+    [
+      "near.sum",
+      "doors.left"
+    ],
+    [
+      "far.sum",
+      "doors.right"
+    ]
+  ],
+  "macros": [
+    {
+      "id": "floor",
+      "key": "binaural",
+      "name": "Beating"
+    },
+    {
+      "id": "bed",
+      "key": "level",
+      "name": "Floor"
+    },
+    {
+      "id": "near",
+      "key": "a",
+      "name": "Knocks"
+    },
+    {
+      "id": "far",
+      "key": "a",
+      "name": "Reply"
+    },
+    {
+      "id": "far",
+      "key": "c",
+      "name": "Silver"
+    },
+    {
+      "id": "stone",
+      "key": "hall",
+      "name": "Distance"
+    }
+  ]
+}

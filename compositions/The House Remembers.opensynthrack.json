@@ -1,0 +1,1349 @@
+{
+  "version": 2,
+  "name": "The House Remembers",
+  "description": "A piano calls down a stairwell. Wait for the low string to answer. When the choir arrives, which part of the house taught it to sing?",
+  "seed": 625714,
+  "bpm": 66,
+  "swing": 0,
+  "intensity": 0.5,
+  "master": 0.88,
+  "shelves": [
+    {
+      "id": "s1",
+      "name": "I   The stairwell"
+    },
+    {
+      "id": "s2",
+      "name": "II   Four ivory keys"
+    },
+    {
+      "id": "s3",
+      "name": "III   Behind the wall"
+    },
+    {
+      "id": "s4",
+      "name": "IV   The banister"
+    },
+    {
+      "id": "s5",
+      "name": "V   The room that learns"
+    },
+    {
+      "id": "s6",
+      "name": "VI   Plaster and air"
+    }
+  ],
+  "modules": [
+    {
+      "id": "house",
+      "type": "conductor",
+      "name": "The six rooms",
+      "params": {
+        "scale": 1,
+        "follow": 0.42,
+        "fade": 5
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s1",
+      "schema": 1,
+      "movements": [
+        {
+          "name": "The latch",
+          "min": 4,
+          "max": 4,
+          "activity": 0.88,
+          "novelty": 0.12,
+          "tension": 0.05,
+          "color": 0.12,
+          "width": 0.88,
+          "density": 0.88,
+          "recall": 0,
+          "resolve": 0.88,
+          "weights": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "A foot on the stair",
+          "min": 6,
+          "max": 8,
+          "activity": 0.84,
+          "novelty": 0.25,
+          "tension": 0.16,
+          "color": 0.49,
+          "width": 0.84,
+          "density": 0.84,
+          "recall": 0,
+          "resolve": 0.84,
+          "weights": [
+            0,
+            0,
+            5,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Someone singing upstairs",
+          "min": 6,
+          "max": 10,
+          "activity": 0.75,
+          "novelty": 0.52,
+          "tension": 0.31,
+          "color": 0.73,
+          "width": 0.75,
+          "density": 0.75,
+          "recall": 1,
+          "resolve": 0.75,
+          "weights": [
+            0,
+            0,
+            0,
+            3,
+            2,
+            2
+          ]
+        },
+        {
+          "name": "A door where there was none",
+          "min": 5,
+          "max": 11,
+          "activity": 1,
+          "novelty": 0.9,
+          "tension": 0.77,
+          "color": 0.92,
+          "width": 1,
+          "density": 1,
+          "recall": 0.6,
+          "resolve": 1,
+          "weights": [
+            0,
+            0,
+            2,
+            0,
+            5,
+            4
+          ]
+        },
+        {
+          "name": "Only plaster and air",
+          "min": 2,
+          "max": 3,
+          "activity": 0,
+          "novelty": 0.16,
+          "tension": 0.01,
+          "color": 0.04,
+          "width": 0,
+          "density": 0,
+          "recall": 0,
+          "resolve": 0,
+          "weights": [
+            0,
+            2,
+            0,
+            0,
+            0,
+            6
+          ]
+        },
+        {
+          "name": "The child returns",
+          "min": 8,
+          "max": 15,
+          "activity": 0.68,
+          "novelty": 0.12,
+          "tension": 0.07,
+          "color": 0.35,
+          "width": 0.68,
+          "density": 0.68,
+          "recall": 1,
+          "resolve": 0.68,
+          "weights": [
+            3,
+            1,
+            3,
+            1,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "type": "progress",
+      "name": "Floorboards",
+      "params": {
+        "bars": 4,
+        "root": 60,
+        "wander": 0.12,
+        "width": 0
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s1",
+      "schema": 1,
+      "chords": [
+        [
+          0,
+          7,
+          14
+        ],
+        [
+          0,
+          3,
+          7
+        ],
+        [
+          -3,
+          4,
+          10
+        ],
+        [
+          5,
+          12,
+          21
+        ],
+        [
+          3,
+          10,
+          17
+        ],
+        [
+          -5,
+          2,
+          9
+        ],
+        [
+          0,
+          7,
+          15
+        ]
+      ]
+    },
+    {
+      "id": "draft",
+      "type": "slow",
+      "name": "Through the keyhole",
+      "params": {
+        "rate": 0.009,
+        "wave": 0,
+        "depth": 0.72,
+        "phase": 0.64
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s1"
+    },
+    {
+      "id": "cellar",
+      "type": "harmony",
+      "name": "Under the house",
+      "params": {
+        "rootA": 38,
+        "rootB": 38,
+        "voicing": 0,
+        "morph": 0,
+        "binaural": 2.8,
+        "bloom": 0.21
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s1"
+    },
+    {
+      "id": "foundation",
+      "type": "output",
+      "name": "The foundation",
+      "params": {
+        "level": 0.31,
+        "width": 1
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s1"
+    },
+    {
+      "id": "route",
+      "type": "selector",
+      "name": "Unreliable narrator",
+      "params": {
+        "pages": 6,
+        "style": 0,
+        "bars": 2
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s2"
+    },
+    {
+      "id": "ink",
+      "type": "book",
+      "name": "Six scraps of paper",
+      "params": {
+        "page": 1,
+        "pause": 4
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s2",
+      "schema": 1,
+      "pages": [
+        {
+          "name": "At the gate",
+          "steps": [
+            [
+              [
+                62
+              ],
+              1.5,
+              0.94,
+              0.85
+            ],
+            [
+              [
+                69
+              ],
+              0.5,
+              0.58,
+              0.85
+            ],
+            [
+              [
+                65
+              ],
+              0.75,
+              0.78,
+              0.85
+            ],
+            [
+              [
+                64
+              ],
+              1.25,
+              0.65,
+              0.85
+            ]
+          ]
+        },
+        {
+          "name": "Waiting",
+          "steps": [
+            [
+              [
+                62,
+                57
+              ],
+              1.5,
+              0.74,
+              0.85
+            ],
+            [
+              [
+                69
+              ],
+              0.5,
+              0.48,
+              0.85
+            ],
+            [
+              [
+                67
+              ],
+              0.5,
+              0.47,
+              0.85
+            ],
+            [
+              [
+                65
+              ],
+              1,
+              0.72,
+              0.85
+            ],
+            [
+              [],
+              0.5,
+              0.8,
+              0.85
+            ]
+          ]
+        },
+        {
+          "name": "Behind the door",
+          "steps": [
+            [
+              [
+                57
+              ],
+              0.75,
+              0.71,
+              0.85
+            ],
+            [
+              [
+                62
+              ],
+              0.75,
+              0.61,
+              0.85
+            ],
+            [
+              [
+                63
+              ],
+              0.5,
+              0.53,
+              0.85
+            ],
+            [
+              [],
+              0.5,
+              0.8,
+              0.85
+            ],
+            [
+              [
+                57,
+                64
+              ],
+              1.5,
+              0.83,
+              0.85
+            ]
+          ]
+        },
+        {
+          "name": "A missing step",
+          "steps": [
+            [
+              [
+                62
+              ],
+              1.5,
+              0.87,
+              0.85
+            ],
+            [
+              [],
+              0.5,
+              0.8,
+              0.85
+            ],
+            [
+              [
+                65
+              ],
+              0.75,
+              0.55,
+              0.85
+            ],
+            [
+              [
+                64
+              ],
+              0.5,
+              0.47,
+              0.85
+            ],
+            [
+              [
+                60
+              ],
+              0.75,
+              0.46,
+              0.85
+            ]
+          ]
+        },
+        {
+          "name": "A name in dust",
+          "steps": [
+            [
+              [
+                53,
+                60
+              ],
+              1,
+              0.66,
+              0.85
+            ],
+            [
+              [
+                64
+              ],
+              0.5,
+              0.52,
+              0.85
+            ],
+            [
+              [
+                65
+              ],
+              0.5,
+              0.63,
+              0.85
+            ],
+            [
+              [
+                69
+              ],
+              1,
+              0.5,
+              0.85
+            ],
+            [
+              [
+                68
+              ],
+              1,
+              0.49,
+              0.85
+            ]
+          ]
+        },
+        {
+          "name": "The latch",
+          "steps": [
+            [
+              [
+                69
+              ],
+              0.5,
+              0.67,
+              0.85
+            ],
+            [
+              [
+                70
+              ],
+              0.5,
+              0.48,
+              0.85
+            ],
+            [
+              [
+                65
+              ],
+              0.75,
+              0.68,
+              0.85
+            ],
+            [
+              [
+                64
+              ],
+              0.75,
+              0.61,
+              0.85
+            ],
+            [
+              [
+                62
+              ],
+              1.5,
+              0.78,
+              0.85
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blur",
+      "type": "variation",
+      "name": "Smudged notes",
+      "params": {
+        "amount": 0,
+        "range": 2
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s2"
+    },
+    {
+      "id": "wear",
+      "type": "formula",
+      "name": "Faint alterations",
+      "params": {
+        "smooth": 1.5,
+        "threshold": 0.5,
+        "band": 0.04,
+        "rate": 0
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s2",
+      "schema": 1,
+      "rules": "x = a * 0.32 + danger * 0.22"
+    },
+    {
+      "id": "hands",
+      "type": "player",
+      "name": "Ivory hands",
+      "params": {
+        "shift": 0,
+        "speed": 1,
+        "touch": 0.84
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s2"
+    },
+    {
+      "id": "ivory",
+      "type": "piano",
+      "name": "Felt and brass",
+      "params": {
+        "tune": 0,
+        "color": 0.55,
+        "tail": 4.6,
+        "touch": 0.39
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s2"
+    },
+    {
+      "id": "felt",
+      "type": "pluck",
+      "name": "Hammer noise",
+      "params": {
+        "tune": 0,
+        "decay": 1.75,
+        "color": 0.6
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s2"
+    },
+    {
+      "id": "strings",
+      "type": "mix",
+      "name": "Double strings",
+      "params": {
+        "a": 0.79,
+        "b": 0.86,
+        "c": 0.4,
+        "d": 0.4
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s2"
+    },
+    {
+      "id": "wood",
+      "type": "body",
+      "name": "Walnut lid",
+      "params": {
+        "root": 50,
+        "ring": 1.9,
+        "color": 0.55,
+        "blend": 0.24
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s2"
+    },
+    {
+      "id": "ear",
+      "type": "listener",
+      "name": "Wait for the last step",
+      "params": {
+        "when": 1,
+        "wait": 1
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s3"
+    },
+    {
+      "id": "answer",
+      "type": "respond",
+      "name": "The tenant",
+      "params": {
+        "wait": 0.125,
+        "chance": 0.84,
+        "after": 0,
+        "jitter": 0.28
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s3"
+    },
+    {
+      "id": "mirror",
+      "type": "relation",
+      "name": "Contrary motion",
+      "params": {
+        "style": 2,
+        "shift": -12
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s3"
+    },
+    {
+      "id": "rub",
+      "type": "borrow",
+      "name": "Borrow a shadow",
+      "params": {
+        "root": 50,
+        "mode": 3,
+        "other": 0,
+        "amount": 0.56
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s3"
+    },
+    {
+      "id": "elbow",
+      "type": "player",
+      "name": "Slow bow",
+      "params": {
+        "shift": 0,
+        "speed": 0.875,
+        "touch": 0.92
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s3"
+    },
+    {
+      "id": "cello",
+      "type": "bowed",
+      "name": "A voice below",
+      "params": {
+        "tune": 0,
+        "color": 0.39,
+        "tail": 2.75,
+        "touch": 0.43
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s3"
+    },
+    {
+      "id": "rails",
+      "type": "sympathy",
+      "name": "Loose strings",
+      "params": {
+        "root": 50,
+        "ring": 4.2,
+        "color": 0.75,
+        "blend": 1
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s4"
+    },
+    {
+      "id": "high",
+      "type": "transform",
+      "name": "Stolen opening",
+      "params": {
+        "style": 5,
+        "shift": 12,
+        "take": 2
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s4"
+    },
+    {
+      "id": "rattle",
+      "type": "respond",
+      "name": "A delayed glint",
+      "params": {
+        "wait": 1.5,
+        "chance": 0.16,
+        "after": 0,
+        "jitter": 1
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s4"
+    },
+    {
+      "id": "pick",
+      "type": "player",
+      "name": "A thimble",
+      "params": {
+        "shift": 0,
+        "speed": 1.5,
+        "touch": 1
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s4"
+    },
+    {
+      "id": "metal",
+      "type": "piano",
+      "name": "Bent wire",
+      "params": {
+        "tune": 0,
+        "color": 0.69,
+        "tail": 5,
+        "touch": 0.82
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s4"
+    },
+    {
+      "id": "bowl",
+      "type": "modal",
+      "name": "Bell in the roof",
+      "params": {
+        "root": 74,
+        "ring": 7.3,
+        "color": 0.55,
+        "blend": 0.65
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s4"
+    },
+    {
+      "id": "album",
+      "type": "memory",
+      "name": "Old photographs",
+      "params": {
+        "bars": 0,
+        "capacity": 16,
+        "back": 3,
+        "policy": 0,
+        "age": 0,
+        "forget": 0
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s5"
+    },
+    {
+      "id": "ghost",
+      "type": "recall",
+      "name": "Previously heard",
+      "params": {
+        "wait": 1.75,
+        "keep": 1,
+        "shift": 0
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s5"
+    },
+    {
+      "id": "hymn",
+      "type": "player",
+      "name": "One long exhale",
+      "params": {
+        "shift": 0,
+        "speed": 0.25,
+        "touch": 0.92
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s5"
+    },
+    {
+      "id": "voices",
+      "type": "choir",
+      "name": "Dust in the light",
+      "params": {
+        "tune": 0,
+        "color": 0.31,
+        "tail": 8.5,
+        "touch": 0.28
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s5"
+    },
+    {
+      "id": "keepsake",
+      "type": "recall",
+      "name": "Thirty years in thirty minutes",
+      "params": {
+        "wait": 1980,
+        "keep": 0,
+        "shift": 12
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s5"
+    },
+    {
+      "id": "visitor",
+      "type": "player",
+      "name": "The first call returns",
+      "params": {
+        "shift": 0,
+        "speed": 0.5,
+        "touch": 1
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s5"
+    },
+    {
+      "id": "flute",
+      "type": "breath",
+      "name": "An open window",
+      "params": {
+        "tune": 0,
+        "color": 0.31,
+        "tail": 6,
+        "touch": 0.54
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s5"
+    },
+    {
+      "id": "near",
+      "type": "mix",
+      "name": "At the threshold",
+      "params": {
+        "a": 1,
+        "b": 0.41,
+        "c": 0.51,
+        "d": 0.48
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s6"
+    },
+    {
+      "id": "away",
+      "type": "mix",
+      "name": "Across the hall",
+      "params": {
+        "a": 0.35,
+        "b": 0.28,
+        "c": 0.44,
+        "d": 0.58
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s6"
+    },
+    {
+      "id": "veil",
+      "type": "vca",
+      "name": "The door closes",
+      "params": {
+        "gain": 1.15,
+        "bias": 0
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s6"
+    },
+    {
+      "id": "old",
+      "type": "tapeDeck",
+      "name": "Yellowed tape",
+      "params": {
+        "wear": 0.15,
+        "wow": 0.19,
+        "blend": 1
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s6"
+    },
+    {
+      "id": "hall",
+      "type": "echo",
+      "name": "Stone landing",
+      "params": {
+        "seconds": 0.682,
+        "feedback": 0.37,
+        "wet": 0.22,
+        "hall": 0.83
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s6"
+    },
+    {
+      "id": "behind",
+      "type": "vca",
+      "name": "Footsteps recede",
+      "params": {
+        "gain": 1.15,
+        "bias": 0
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s6"
+    },
+    {
+      "id": "stair",
+      "type": "mix",
+      "name": "Staircase",
+      "params": {
+        "a": 1,
+        "b": 0.62,
+        "c": 0.4,
+        "d": 0.4
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s6"
+    },
+    {
+      "id": "wall",
+      "type": "body",
+      "name": "The building sings",
+      "params": {
+        "root": 38,
+        "ring": 8,
+        "color": 0.57,
+        "blend": 0.46
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s6"
+    },
+    {
+      "id": "loft",
+      "type": "shimmer",
+      "name": "Somewhere above",
+      "params": {
+        "lift": 0.43,
+        "decay": 0.77,
+        "tone": 0.46,
+        "blend": 0.51
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s6"
+    },
+    {
+      "id": "main",
+      "type": "output",
+      "name": "In the doorway",
+      "params": {
+        "level": 0.88,
+        "width": 1.1
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s6"
+    },
+    {
+      "id": "rear",
+      "type": "output",
+      "name": "In the rafters",
+      "params": {
+        "level": 0.74,
+        "width": 1.15
+      },
+      "bypass": false,
+      "collapsed": false,
+      "shelf": "s6"
+    }
+  ],
+  "cables": [
+    [
+      "keys.key",
+      "cellar.cv"
+    ],
+    [
+      "draft.out",
+      "cellar.swell"
+    ],
+    [
+      "cellar.left",
+      "foundation.left"
+    ],
+    [
+      "cellar.right",
+      "foundation.right"
+    ],
+    [
+      "house.novelty",
+      "route.novelty"
+    ],
+    [
+      "route.choose",
+      "ink.choose"
+    ],
+    [
+      "ink.page",
+      "blur.in"
+    ],
+    [
+      "wear.x",
+      "blur.push"
+    ],
+    [
+      "house.tension",
+      "wear.a"
+    ],
+    [
+      "blur.out",
+      "hands.in"
+    ],
+    [
+      "hands.notes",
+      "ivory.in"
+    ],
+    [
+      "hands.pitch",
+      "felt.pitch"
+    ],
+    [
+      "hands.gate",
+      "felt.gate"
+    ],
+    [
+      "hands.accent",
+      "felt.vel"
+    ],
+    [
+      "ivory.out",
+      "strings.a"
+    ],
+    [
+      "felt.out",
+      "strings.b"
+    ],
+    [
+      "strings.sum",
+      "wood.in"
+    ],
+    [
+      "ink.page",
+      "ear.in"
+    ],
+    [
+      "blur.out",
+      "answer.in"
+    ],
+    [
+      "ear.cue",
+      "answer.cue"
+    ],
+    [
+      "house.tension",
+      "answer.urge"
+    ],
+    [
+      "answer.out",
+      "mirror.in"
+    ],
+    [
+      "mirror.out",
+      "rub.in"
+    ],
+    [
+      "keys.key",
+      "rub.key"
+    ],
+    [
+      "rub.out",
+      "elbow.in"
+    ],
+    [
+      "elbow.notes",
+      "cello.in"
+    ],
+    [
+      "house.color",
+      "cello.swell"
+    ],
+    [
+      "wood.out",
+      "rails.in"
+    ],
+    [
+      "ink.page",
+      "high.in"
+    ],
+    [
+      "high.out",
+      "rattle.in"
+    ],
+    [
+      "house.color",
+      "rattle.urge"
+    ],
+    [
+      "rattle.out",
+      "pick.in"
+    ],
+    [
+      "pick.notes",
+      "metal.in"
+    ],
+    [
+      "metal.out",
+      "bowl.in"
+    ],
+    [
+      "ink.page",
+      "album.in"
+    ],
+    [
+      "house.recall",
+      "album.read"
+    ],
+    [
+      "album.out",
+      "ghost.in"
+    ],
+    [
+      "ghost.out",
+      "hymn.in"
+    ],
+    [
+      "hymn.notes",
+      "voices.in"
+    ],
+    [
+      "ink.page",
+      "keepsake.in"
+    ],
+    [
+      "keepsake.out",
+      "visitor.in"
+    ],
+    [
+      "visitor.notes",
+      "flute.in"
+    ],
+    [
+      "wood.out",
+      "near.a"
+    ],
+    [
+      "cello.out",
+      "near.b"
+    ],
+    [
+      "bowl.out",
+      "near.c"
+    ],
+    [
+      "voices.out",
+      "near.d"
+    ],
+    [
+      "wood.out",
+      "away.a"
+    ],
+    [
+      "cello.out",
+      "away.b"
+    ],
+    [
+      "rails.out",
+      "away.c"
+    ],
+    [
+      "voices.out",
+      "away.d"
+    ],
+    [
+      "near.sum",
+      "veil.in"
+    ],
+    [
+      "house.activity",
+      "veil.level"
+    ],
+    [
+      "veil.out",
+      "old.in"
+    ],
+    [
+      "old.out",
+      "hall.in"
+    ],
+    [
+      "away.sum",
+      "behind.in"
+    ],
+    [
+      "house.activity",
+      "behind.level"
+    ],
+    [
+      "behind.out",
+      "stair.a"
+    ],
+    [
+      "flute.out",
+      "stair.b"
+    ],
+    [
+      "stair.sum",
+      "wall.in"
+    ],
+    [
+      "wall.out",
+      "loft.in"
+    ],
+    [
+      "hall.left",
+      "main.left"
+    ],
+    [
+      "hall.right",
+      "main.right"
+    ],
+    [
+      "loft.right",
+      "rear.left"
+    ],
+    [
+      "loft.left",
+      "rear.right"
+    ]
+  ],
+  "macros": [
+    {
+      "id": "house",
+      "key": "scale",
+      "name": "Length of stay"
+    },
+    {
+      "id": "answer",
+      "key": "chance",
+      "name": "Will they answer?"
+    },
+    {
+      "id": "album",
+      "key": "back",
+      "name": "How far back?"
+    },
+    {
+      "id": "near",
+      "key": "d",
+      "name": "Choir"
+    },
+    {
+      "id": "cellar",
+      "key": "binaural",
+      "name": "Beating"
+    },
+    {
+      "id": "hall",
+      "key": "hall",
+      "name": "Distance"
+    }
+  ]
+}

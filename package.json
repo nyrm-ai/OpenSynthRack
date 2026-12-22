@@ -1,0 +1,16 @@
+{
+  "name": "opensynthrack",
+  "version": "0.4.0",
+  "private": true,
+  "description": "An offline modular synthesizer for evolving scores and adaptive game music.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node tools/test.cjs",
+    "test:browser": "node tools/test.cjs --browser",
+    "test:full": "node tools/test.cjs --full",
+    "release": "node tools/release.cjs"
+  }
+}

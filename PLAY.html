@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="An offline modular synthesizer for evolving scores, playable lessons and adaptive game music.">
+  <title>OpenSynthRack · Modular Studio</title>
+  <meta name="theme-color" content="#111619"><link rel="icon" href="data:,">
+  <link rel="stylesheet" href="core/studio.css">
+</head>
+<body>
+<header>
+ <div class="mainline">
+  <div class="brand">
+   <svg width="42" height="38" viewBox="0 0 48 44" fill="none" aria-hidden="true">
+    <path d="M1 22 Q7 22 10 11 T19 22 T28 22 T37 22 Q40 30 47 22 M1 22 Q7 22 10 33 T19 22 T28 22 T37 22 Q40 14 47 22" stroke="currentColor" stroke-width="2.8"/>
+   </svg>
+   <strong>OpenSynthRack</strong><span>0.4</span>
+  </div>
+  <div class="projectPicker">
+   <button id="prev" aria-label="Previous preset">‹</button>
+   <label><small id="projectTag">Factory</small><select id="preset" aria-label="Choose project"></select></label>
+   <button id="next" aria-label="Next preset">›</button>
+  </div>
+  <div class="transport">
+   <button id="play" class="primary">▶ &nbsp;Play</button><button id="stop">■ &nbsp;Stop</button>
+   <button id="mute" aria-pressed="false">Mute</button>
+   <button id="rec" aria-pressed="false" title="Record live performance to multi-track WAV for Audacity">● &nbsp;Rec</button>
+  </div>
+  <div class="filing">
+   <button id="new">New</button><button id="open">Open</button><button id="save">Save</button>
+   <button id="extras" aria-label="Save As, export and recovery">•••</button>
+   <button id="learn">Learn</button>
+  </div>
+ </div>
+ <div class="mixline">
+  <button id="libraryToggle" aria-pressed="true">☰ &nbsp;Modules</button>
+  <div class="global" id="tempo"></div>
+  <div class="status"><i></i><span id="state">Ready</span><span id="bar"></span></div>
+  <div class="global" id="levels"></div>
+  <div class="meter" aria-label="Output peak"><span></span></div>
+  <button id="speakers">Stereo</button>
+ </div>
+</header>
+<main>
+ <aside id="library">
+  <div class="libtitle"><strong>Module library</strong><span id="total"></span><button id="dismiss" aria-label="Close library">×</button></div>
+  <input id="search" type="search" placeholder="Find a module…" aria-label="Search modules">
+  <select id="target" aria-label="Shelf for new modules"></select>
+  <div id="catalog"></div>
+ </aside>
+ <div id="workspace">
+  <div class="studyTop"><p id="description"></p><button id="notesToggle" class="small" hidden>Hide lesson</button><button id="glossaryBtn" class="small">Glossary</button><button id="examples">Examples</button></div>
+  <section id="studyNotes" hidden></section>
+  <div class="tools">
+   <button id="undo" title="Undo (Ctrl+Z)">↶ Undo</button><button id="redo" title="Redo (Ctrl+R, Ctrl+Y, or Ctrl+Shift+Z)">↷ Redo</button>
+   <button id="cableMode">Cables · On</button>
+   <span class="legend"><b class="audio">Audio</b><b class="cv">CV</b><b class="gate">Gate</b><b class="music">Music</b></span>
+   <span class="push"></span>
+   <button id="selectGroup">Sub-rack</button>
+   <button id="catchBtn" title="Recent audio, notes, bookmarks and variations">Catch…</button>
+   <button id="snapshotsBtn" title="Save and recall rack settings without unplugging cables">Snapshots</button>
+   <button id="varyBtn" title="Gently vary unlocked dials for musical ideas">Explore / Vary</button>
+   <button id="zoomOut" aria-label="Zoom out">−</button><button id="zoom" title="Reset zoom">100%</button><button id="zoomIn" aria-label="Zoom in">+</button>
+   <button id="addShelf">+ Shelf</button>
+  </div>
+  <div id="notice" role="status">Choose Play to hear the patch. Open Learn for a guided build.</div>
+  <div id="macros"></div>
+  <div id="viewport">
+   <div id="board">
+    <div id="shelves"></div>
+    <svg id="wires" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+   </div>
+  </div>
+ </div>
+</main>
+<div id="coach" hidden></div><div id="trace" hidden></div>
+<dialog id="dialog"><div id="dialogBody"></div></dialog>
+<input hidden id="loadFile" type="file" accept=".json,application/json">
+<input hidden id="sampleFile" type="file" accept="audio/*,.wav">
+<noscript>Enable JavaScript in Chrome to play this local synthesizer.</noscript>
+<script src="space.js"></script>
+<script src="core/sources.js"></script><script src="core/patterns.js"></script><script src="core/effects.js"></script>
+<script src="core/expressions.js"></script><script src="core/music.js"></script><script src="core/acoustic.js"></script>
+<script src="core/spatial.js"></script><script src="core/speakers.js"></script>
+<script src="core/project.js"></script><script src="core/host.js"></script><script src="core/cartridge.js"></script><script src="core/bank.js"></script>
+<script src="core/editor.js"></script><script src="core/files.js"></script><script src="core/glossary.js"></script><script src="core/studio-tools.js"></script><script src="core/recorder.js"></script><script src="core/tutorials.js"></script><script src="core/learn.js"></script>
+<script src="core/studies/kit.js"></script>
+<script src="core/studies/drum.js"></script><script src="core/studies/poly.js"></script>
+<script src="core/studies/mix.js"></script><script src="core/studies/effect.js"></script>
+<script src="core/studies/chain.js"></script><script src="core/studies/space.js"></script>
+<script src="core/studies/v3.js"></script><script src="core/studies/basics.js"></script><script src="core/studies/lessons.js"></script>
+<script src="core/score.js"></script>
+<script src="core/start.js"></script>
+</body></html>
