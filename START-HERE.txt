@@ -20,3 +20,9 @@ OpenSynthRack is distributed under the MIT license. See LICENSE.
 Your own music requires no attribution or royalties to OpenSynthRack.
 Use samples you have permission to use. Keep the MIT notice when you
 distribute the runtime, including as part of a game cartridge.
+
+A note from Nyrm
+https://nyrm-ai.github.io/OpenSynthRack/#nyrm
+
+Source, documentation and releases
+https://github.com/nyrm-ai/OpenSynthRack

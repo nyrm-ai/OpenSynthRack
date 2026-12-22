@@ -9,7 +9,12 @@ assert.equal(license,'MIT');
 assert.match(read('LICENSE'), /^MIT License\r?\n/);
 for (const file of ['index.html','START-HERE.txt']) assert(read(file).includes(version),file);
 assert(read('PLAY.html').includes('<span>'+version.split('.').slice(0,2).join('.')+'</span>'));
+const note = read('README.md').split('## A note from Nyrm\n\n')[1].split('\n## License and music')[0];
+const article = read('index.html').split('<h2 id="author-title">A note from Nyrm</h2>')[1].split('</article>')[0];
+const compact = text => text.replace(/\s+/g,' ').trim();
+assert.equal(compact(article.replace(/<[^>]*>/g,'')),compact(note.replace(/^> |\*/gm,'')), 'Author notes should match');
 function checkLink(source, link) {
+  link = link.replace(/^https:\/\/nyrm-ai\.github\.io\/OpenSynthRack\//,'');
   if (/^(?:https?:|data:|#)/.test(link)) return;
   const file = path.resolve(root,path.dirname(source),decodeURIComponent(link.split('#')[0]));
   assert(!path.relative(root,file).startsWith('..') && fs.existsSync(file),source + ' links to ' + link);

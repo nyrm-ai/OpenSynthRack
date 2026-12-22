@@ -16,6 +16,8 @@ browser(async ({evaluate:E,click,resize,errors,reload}) => {
     assert(await E('document.documentElement.scrollWidth <= innerWidth'),w+'px');
   }
   assert(await E('audio.paused && !navigator.onLine'));
+  await click('a[href="#nyrm"]');
+  assert(await E("location.hash === '#nyrm' && document.querySelector('#nyrm').innerText.includes(\"Hi, I'm Nyrm.\")"));
   await click('#listen');
   for (const [i,patch] of ['x67','x67','x59','the-undertow'].entries()) {
     if (i) await click('.tracks button:nth-child('+(i+1)+')');

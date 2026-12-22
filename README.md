@@ -2,13 +2,15 @@
 
 **A modular synthesizer for music that keeps changing.** Patch it by hand, write a score in JavaScript, or let a game decide how the music moves. The studio runs offline in desktop Chrome with no installation, account or build step.
 
+**[Play in your browser](https://nyrm-ai.github.io/OpenSynthRack/PLAY.html)** · [Listening room](https://nyrm-ai.github.io/OpenSynthRack/) · [Download Studio](https://github.com/nyrm-ai/OpenSynthRack/releases/download/v0.4.0/OpenSynthRack-0.4.0-Studio.zip) · [A note from Nyrm](#a-note-from-nyrm)
+
 ## Play in a minute
 
-1. Download and extract the **Studio ZIP** or the whole repository. Keep the files together.
-2. Open [PLAY.html](PLAY.html) in Chrome, turn down your volume and press **Play**.
+1. Open the [online studio](https://nyrm-ai.github.io/OpenSynthRack/PLAY.html) or extract the [Studio ZIP](https://github.com/nyrm-ai/OpenSynthRack/releases/download/v0.4.0/OpenSynthRack-0.4.0-Studio.zip) to play offline. Keep the files together.
+2. If you downloaded the ZIP, open `PLAY.html` in Chrome. Start at a low volume and press **Play**.
 3. Choose **Examples**, search for **x67** and open *The House Remembers*. The piano plays four notes. Listen for the low string turning the tune upside down. Change **How far back?** to choose what the choir remembers.
 
-The full download also includes a [listening room](index.html). Open it locally to switch between recordings and jump into their patches. If you are viewing the repository on GitHub, download it first. GitHub’s file viewer shows the HTML source.
+The [full source download](https://github.com/nyrm-ai/OpenSynthRack/releases/download/v0.4.0/OpenSynthRack-0.4.0-Source.zip) includes the CLI, tests and recordings. Open `index.html` locally or visit the [listening room](https://nyrm-ai.github.io/OpenSynthRack/) to switch between excerpts and try their patches. [Release notes and checksums](https://github.com/nyrm-ai/OpenSynthRack/releases/tag/v0.4.0).
 
 ![The House Remembers open in the studio with its lesson, memory controls and connected modules](docs/studio.png)
 
@@ -16,10 +18,10 @@ The full download also includes a [listening room](index.html). Open it locally 
 
 | Start here | Try this |
 | --- | --- |
-| [x36 · A first comparison](PLAY.html#x36) | Press B to take the rasp out of the bass. Trace the cable, then rebuild the patch one connection at a time. |
-| [x59 · The Bell Below](PLAY.html#x59) | Three voices trade calls over a changing bass. Switch the bass off, then bring it back. [Hear two minutes](auditions/Studio/The%20Bell%20Below.wav). |
-| [The Undertow](PLAY.html#the-undertow) | Put on headphones and follow a drone between two keys. Turn up the tension or [compare it blind with The Bell Below](auditions/Studio/Compare.html). |
-| [x67 · The House Remembers](PLAY.html#x67) | Compare [the first three minutes](auditions/Studio/The%20House%20Remembers.wav) with [the return at half an hour](auditions/Studio/The%20House%20Remembers%20-%20Return.wav). |
+| [x36 · A first comparison](https://nyrm-ai.github.io/OpenSynthRack/PLAY.html#x36) | Press B to take the rasp out of the bass. Trace the cable, then rebuild the patch one connection at a time. |
+| [x59 · The Bell Below](https://nyrm-ai.github.io/OpenSynthRack/PLAY.html#x59) | Three voices trade calls over a changing bass. Switch the bass off, then bring it back. [Hear two minutes](https://nyrm-ai.github.io/OpenSynthRack/auditions/Studio/The%20Bell%20Below.wav). |
+| [The Undertow](https://nyrm-ai.github.io/OpenSynthRack/PLAY.html#the-undertow) | Put on headphones and follow a drone between two keys. Turn up the tension or [compare it blind with The Bell Below](https://nyrm-ai.github.io/OpenSynthRack/auditions/Studio/Compare.html). |
+| [x67 · The House Remembers](https://nyrm-ai.github.io/OpenSynthRack/PLAY.html#x67) | Compare [the first three minutes](https://nyrm-ai.github.io/OpenSynthRack/auditions/Studio/The%20House%20Remembers.wav) with [the return at half an hour](https://nyrm-ai.github.io/OpenSynthRack/auditions/Studio/The%20House%20Remembers%20-%20Return.wav). |
 
 **Learn** includes guided builds and 13 composition challenges. Each of the 82 modules has its own short A/B demonstration. Click **?** on a module to hear it, or browse the [67 musical examples](docs/EXAMPLES.md). The [studio guide](docs/STUDIO.md) covers patching, shortcuts, snapshots, live recording and spatial audio.
 
@@ -45,6 +47,48 @@ node opensynthrack.cjs export-game "The Undertow" --out score.game.js --demo lis
 Open the generated `listen.html` in Chrome with `score.game.js` in the same directory. Start the music and switch between low health with a boss present and low health after the fight. The exported JavaScript contains the score and the runtime it uses. Your game can call `music.update({ hp: 0.18, enemies: 3, boss: true })` without loading the editor.
 
 Read the [CLI and composing handbook](docs/AGENT-COMPOSING.md), [game cartridge guide](docs/GAME-CARTRIDGE.md), [module reference](docs/MODULES.md) and [validation notes](docs/VALIDATION.md). Contributions of music, lessons and code are welcome. See [Contributing](CONTRIBUTING.md).
+
+## A note from Nyrm
+
+Hi, I'm Nyrm.
+
+I made a simple little synthesizer. Then I made it a bit more capable. I did that a few more times, and eventually I needed a tutorial for my own synthesizer.
+
+So I asked for tutorials. Then I asked for examples, broken down into little pieces so I could understand what everything did. Then, at some point, I asked to be wowed.
+
+And I was.
+
+Somewhere along the way, the compositions became so interesting, beautiful, and occasionally downright bizarre that I decided other people ought to have a chance to play with this thing, too.
+
+OpenSynthRack was made with a great deal of heavy lifting from ChatGPT Astra 6.3, with some assistance from Google Gemini Neon.
+
+At one point, I asked Astra if it was easy to compose music with this thing. Its answer was, *"Yes. Surprisingly easy, actually."* It explained that it could reason about the mathematical and musical relationships between instruments, but that deciding whether the resulting music was actually beautiful was considerably more difficult.
+
+Then it said something that, paraphrased, went a little like this.
+
+> If you gave me a way to work with entire musical phrases, and a memory of what I'd already played, I could have one instrument ask a question, another answer it using the last three notes of that question turned upside down, and a third remember the conversation twenty minutes later and reinterpret it.
+
+I literally did not understand what it was asking for at the time.
+
+So, naturally, I asked it to build it.
+
+If you get a chance, listen to *The House Remembers*. There's a little musical idea introduced in the opening seconds that returns, transformed, half an hour later.
+
+I understand a little better now.
+
+You can also make perfectly competent little loops with this thing, which is particularly nice for those of us with the special kind of brain that needs a pulse in the background to keep everything else moving.
+
+We even built a cartridge system for exporting the logic behind a composition to other applications. I specifically had video games in mind. After all, having one hit point left while the boss is still in the room is a very different musical proposition from having one hit point left when the boss is dead.
+
+It is my profound hope that someone out there finds this useful, or interesting, or just bizarre enough to share with their friends. Perhaps you'll make a soundtrack for a game, something to help you concentrate, something to fall asleep to, or something that nobody involved in making this thing could possibly have anticipated.
+
+I would particularly love that last one.
+
+And, seemingly, this is only the beginning of something wacky, wild, yet wonderful.
+
+Please enjoy **OpenSynthRack**.
+
+— Nyrm
 
 ## License and music
 
