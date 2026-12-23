@@ -2,15 +2,35 @@
 
 **A modular synthesizer for music that keeps changing.** Patch it by hand, write a score in JavaScript, or let a game decide how the music moves. The studio runs offline in desktop Chrome with no installation, account or build step.
 
-**[Play in your browser](https://nyrm-ai.github.io/OpenSynthRack/PLAY.html)** · [Listening room](https://nyrm-ai.github.io/OpenSynthRack/) · [Download Studio](https://github.com/nyrm-ai/OpenSynthRack/releases/download/v0.4.0/OpenSynthRack-0.4.0-Studio.zip) · [A note from Nyrm](#a-note-from-nyrm)
+**[Play in your browser](https://nyrm-ai.github.io/OpenSynthRack/PLAY.html)** · [Listening room](https://nyrm-ai.github.io/OpenSynthRack/) · [Download Studio](https://github.com/nyrm-ai/OpenSynthRack/releases/download/v0.5.0/OpenSynthRack-0.5.0-Studio.zip) · [A note from Nyrm](#a-note-from-nyrm)
+
+## Check out this weird thing
+
+**[When the Sun Came Back](https://nyrm-ai.github.io/OpenSynthRack/PLAY.html#album=sun-fair)** · [Download the 12-minute album](https://github.com/nyrm-ai/OpenSynthRack/releases/download/v0.5.0/When-the-Sun-Came-Back.mp3) · [Eight editable scores](compositions/sun-fair/)
+
+The night lasted three hundred years. Then, one morning, somebody heard wheels.
+
+Press **Play queue** for *The Long Table*, an hour-long performance that changes each time. Listen for four notes that travel from a wheel fiddle to a harpsichord, through a disco and into the mouths of swallows. On *Disco Is a Form of Sunlight*, try turning Pump down and bringing it back on the first beat.
+
+Composition and sound design by ChatGPT (OpenAI). Creative direction by Nyrm. The instruments and short samples were synthesized for the pieces. The MP3 is a separately mixed performance.
+
+## New in 0.5
+
+Try [Listen](PLAY.html#listen) for an evening of continuous music. Use **Perform** to bring the sound controls forward, then **Build** to see the wiring. All three views share one live score.
+
+- [Start a playlist or bring an album](docs/LISTEN.md). Choose how long each piece plays, where to change tracks and when to fade out.
+- [Find distant jacks](docs/PATCHING.md). Right-click a socket and search for the other end of a cable.
+- [Play the instrument workshop](docs/INSTRUMENTS.md). Audition 20 editable sounds and ensembles before bringing them into your rack.
+- [Keep a favorite moment](docs/HISTORY.md). The studio keeps listening history in your browser. You can export, clear or switch it off in **History**.
+- [Explore the procedural score format](docs/PROCEDURAL.md) or [read the release notes](CHANGELOG.md).
 
 ## Play in a minute
 
-1. Open the [online studio](https://nyrm-ai.github.io/OpenSynthRack/PLAY.html) or extract the [Studio ZIP](https://github.com/nyrm-ai/OpenSynthRack/releases/download/v0.4.0/OpenSynthRack-0.4.0-Studio.zip) to play offline. Keep the files together.
+1. Open the [online studio](https://nyrm-ai.github.io/OpenSynthRack/PLAY.html) or extract the [Studio ZIP](https://github.com/nyrm-ai/OpenSynthRack/releases/download/v0.5.0/OpenSynthRack-0.5.0-Studio.zip) to play offline. Keep the files together.
 2. If you downloaded the ZIP, open `PLAY.html` in Chrome. Start at a low volume and press **Play**.
 3. Choose **Examples**, search for **x67** and open *The House Remembers*. The piano plays four notes. Listen for the low string turning the tune upside down. Change **How far back?** to choose what the choir remembers.
 
-The [full source download](https://github.com/nyrm-ai/OpenSynthRack/releases/download/v0.4.0/OpenSynthRack-0.4.0-Source.zip) includes the CLI, tests and recordings. Open `index.html` locally or visit the [listening room](https://nyrm-ai.github.io/OpenSynthRack/) to switch between excerpts and try their patches. [Release notes and checksums](https://github.com/nyrm-ai/OpenSynthRack/releases/tag/v0.4.0).
+The [full source download](https://github.com/nyrm-ai/OpenSynthRack/releases/download/v0.5.0/OpenSynthRack-0.5.0-Source.zip) includes the CLI, tests and recordings. Open `index.html` locally or visit the [listening room](https://nyrm-ai.github.io/OpenSynthRack/) to switch between excerpts and try their patches. [Release notes and checksums](https://github.com/nyrm-ai/OpenSynthRack/releases/tag/v0.5.0).
 
 ![The House Remembers open in the studio with its lesson, memory controls and connected modules](docs/studio.png)
 
@@ -93,5 +113,7 @@ Please enjoy **OpenSynthRack**.
 ## License and music
 
 The [MIT license](LICENSE) covers OpenSynthRack, its examples, documentation and bundled recordings. Keep the copyright and permission notices when redistributing copies or substantial portions. Exported game cartridges already include the runtime notice.
+
+We have not checked the examples against a catalog of existing music. If you recognize a specific passage, [open an issue](https://github.com/nyrm-ai/OpenSynthRack/issues) with the track, timestamp and a reference so we can listen and review it.
 
 **Your own music is yours to use**, including in commercial games, videos and albums. You owe OpenSynthRack no royalties or credit for creating music with the instrument. Check the terms of any samples or other material you bring in.

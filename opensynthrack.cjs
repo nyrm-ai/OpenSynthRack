@@ -284,6 +284,9 @@ Usage:
   node opensynthrack.cjs schema [--category <name>] [--module <type>] [--compact]
       Emit full JSON specification of all 82 modules, ports, knobs, and project format.
 
+  node opensynthrack.cjs library|albums|playlists list [--dir folder]
+  node opensynthrack.cjs instruments list|find|inspect|audition
+
   node opensynthrack.cjs list
       Emit JSON index of all factory presets, xNN musical examples, and yNN module basics.
 
@@ -319,6 +322,12 @@ Usage:
   const env = loadEngine();
   const print = obj => console.log(JSON.stringify(obj, null, flags.compact ? 0 : 2));
 
+  if(cmd==='instruments')return require('./instrument-tools.cjs')(process.argv.slice(3),env);
+  if(['library','albums','playlists'].includes(cmd)){
+    if(args[0]!=='list')throw Error('Use '+cmd+' list [--dir folder]');
+    const dir=path.resolve(flags.dir||path.join(ROOT,cmd==='playlists'?'Playlists':'Music'));
+    return require('./collection-tools.cjs')(cmd,dir,env).then(print).catch(e=>{console.error(e.message);process.exitCode=1});
+  }
   if (cmd === 'schema' || cmd === 'modules') {
     const catFilter = flags.category ? String(flags.category).toLowerCase() : null;
     const modFilter = flags.module ? String(flags.module) : (args[0] || null);

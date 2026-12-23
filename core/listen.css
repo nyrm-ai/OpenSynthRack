@@ -1,0 +1,80 @@
+/* Workspaces share the same live graph and controls. */
+.profileChoices{padding:9px 0}
+.profileChoices summary{cursor:pointer;color:var(--mint)}
+.profileChoices select{margin-top:12px;max-width:100%}
+#views{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:6px 18px;background:#141d1d;border-bottom:1px solid #293634}
+#views button{background:none;border:1px solid transparent;color:var(--soft);font-size:13px;font-weight:550;height:31px}
+#views button:hover{background:#273331;color:var(--ink)}
+#views button[aria-pressed=true]{background:#243d35;color:var(--mint);border-color:#486b5f}
+body:not([data-view=listen]) #lounge,body[data-view=listen] main,body:not([data-view=build]) :is(#coach,#rackNav,#trace,#viewport,#library,.legend,#libraryToggle),body:not([data-view=perform]) :is(#performIntro,#performKeys){display:none}
+body[data-view=perform] main{display:block}
+body[data-view=perform] #workspace{padding:14px 3vw 5vh;min-height:75vh}
+body[data-view=perform] :is(#selectGroup,#cableMode,#addShelf,#zoomIn,#zoomOut,#zoom,.studyTop,#studyNotes){display:none}
+#performIntro{margin:18px 0}#performIntro h1{font-size:clamp(22px,3vw,40px);letter-spacing:-1px;margin:0}
+#performKeys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));align-items:start;gap:10px;margin-top:20px}
+#performKeys details{background:#192524;border:1px solid #394e48;border-radius:10px;padding:14px}
+#performKeys summary,#songs summary{color:var(--mint);cursor:pointer;font-weight:600}
+#performKeys small{display:block;margin:5px 0 0 17px}
+body[data-view=perform] #macros{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;background:none;border:0;padding:0}
+body[data-view=perform] #macros:before{display:none}
+body[data-view=perform] #macros .inlineKnob{display:grid;width:100%;grid-template-columns:1fr auto;background:#1f302d;border:1px solid #36554b;padding:16px;border-radius:10px;font-size:16px}
+body[data-view=perform] #macros input{grid-row:2;grid-column:1/-1;width:100%}
+body[data-view=perform] #macros output{color:var(--mint);font-size:14px;text-align:right}
+#performKeys .inlineKnob{margin-top:14px;display:flex;flex-wrap:wrap}
+#performKeys input{flex:1}
+#performKeys select,#macros select{max-width:100%}
+#performKeys .inlineKnob span{min-width:70px;flex:1}
+body:not([data-view=listen]) #monitor:not(.reduced){display:none}
+#monitor{margin-right:16px}
+#monitor output{min-width:36px}
+body[data-view=listen] header :is(.filing,#play,#pause,#rec,#tempo,#levels){display:none}
+body[data-view=listen] header{display:flex;align-items:center;justify-content:space-between;padding:12px 0}
+body[data-view=listen] header .mainline,body[data-view=listen] header .mixline{height:auto;display:flex;border:none;background:none}
+body[data-view=listen] .mainline{flex:1}
+body[data-view=listen] .mainline .projectPicker{display:none}
+body[data-view=listen] .mixline{flex:1}
+@media(max-width:600px){#monitor{order:5;justify-content:center;width:100%;margin:5px 0}#monitor input{flex:1;max-width:200px}}
+@media(max-width:960px){body[data-view=listen] header{flex-wrap:wrap;gap:10px}
+body[data-view=listen] header .mainline{flex:1 0 100%}
+body[data-view=listen] header .mixline{flex:1 0 100%}
+body[data-view=listen] .transport{order:1}}
+#lounge{padding:clamp(14px,3vw,44px);max-width:1440px;margin:auto;overflow-wrap:anywhere}
+body[data-view=listen]{background:radial-gradient(ellipse at 15% 6%,#203a33 0,transparent 50%),#101617}
+.listening{display:grid;grid-template-columns:min(32%,240px) 1fr;gap:clamp(20px,3.4vw,56px);align-items:center}
+#art img,#art canvas{width:100%;aspect-ratio:1;display:block;object-fit:cover;border-radius:6px;box-shadow:0 14px 32px #030a096b}
+.playing{min-width:0}
+#lpAlbum{color:var(--mint);text-transform:uppercase;letter-spacing:.12em;line-height:1.7}
+#lpTitle{font-size:clamp(28px,3.6vw,52px);font-weight:590;letter-spacing:-.038em;margin:8px 0 12px;line-height:1.07;text-wrap:balance}
+#lpNotes{line-height:1.5;color:#becec7;max-width:74ch;max-height:6em;overflow:auto;margin-bottom:18px;padding-right:5px}
+#lpPause{min-width:100px}#lpFavorite[aria-pressed=true]{color:#f6c695}
+#lpProgress{display:block;width:100%;height:5px;margin:19px 0 8px;accent-color:var(--mint)}
+.musicGrid{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(20px,4.4vw,72px);margin:32px 0 50px;padding-top:22px;border-top:1px solid var(--border)}
+.musicGrid section{min-width:0}
+.musicGrid h2{font-size:22px;letter-spacing:-.5px;font-weight:550}
+.musicGrid section>.line{margin-bottom:12px}
+.musicGrid p{font-size:13px;color:var(--soft);padding:5px 0 12px;line-height:1.6}
+#collectionFilter{max-width:47%}
+#songs,#queueList{max-height:57vh;overflow-y:auto;scrollbar-color:#406158 transparent}
+#songs summary{padding:8px 6px;background:#192523;font-size:13px}
+#songs details{margin-top:4px}
+#songs .line,#queueList .line{flex-wrap:nowrap;border-bottom:1px solid #25302f;gap:5px}
+#songs .icon,#queueList .icon{color:#aac5bb;font-size:17px;flex:none}
+#songs button:hover,#queueList button:hover{background:#253834}
+#lounge .songLink{background:none;text-align:left;border:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:39px}
+#lounge .songLink[aria-current=true]{color:var(--mint);font-weight:650}
+#listenNote{color:#ecc58c}
+.dropAlbum{margin:16px 0;padding:26px 10px;border:1px dashed var(--mint);border-radius:8px;text-align:center;background:#1c302b}
+@media(max-width:760px){
+  #views{padding:5px 8px;gap:0}
+  #views button{font-size:12px;padding:0 6px}
+  .musicGrid{grid-template-columns:1fr}
+  .listening{grid-template-columns:min(27%,130px) 1fr;align-items:start;gap:14px}
+  .playing{display:contents}
+  #lpAlbum{grid-column:2;grid-row:1}
+  #lpTitle{grid-column:2;grid-row:1;margin:46px 0 0;font-size:24px}
+  .playing :is(p,.line,progress,#lpTime){grid-column:1/-1}
+  #lpNotes,#lpProgress{margin:0}
+  #lounge button{font-size:13px;padding-inline:8px}
+  #lpPause{min-width:72px}
+}
+@media(max-width:420px){#views button{padding:0 4px;font-size:11px}#lounge .playing .line{gap:4px}#lpAlbum{font-size:10px;max-height:40px;overflow:auto}}

@@ -41,6 +41,12 @@ header{position:sticky;top:0;z-index:8;background:#171f20f7;border-bottom:1px so
 .projectPicker select{font-size:16px;display:block;color:var(--ink);background:#0e1516;font-weight:600;text-overflow:ellipsis;width:100%;height:24px;border:0;padding:0}
 .projectPicker button{font:23px var(--mono);width:34px;border:0;background:none;color:var(--soft)}
 .transport button{height:40px;min-width:76px;font-weight:600}
+#pause:not(:disabled){color:var(--mint)}
+@media(max-width:480px){
+ .transport :is(#play,#stop){font-size:0;min-width:34px}
+ #play::before{content:"\25b6";font-size:14px}
+ #stop::before{content:"\25a0";font-size:14px}
+}
 #play.lit{box-shadow:0 0 16px #80ebb33b}
 #rec{color:#ffb3a0;border-color:#6e443d}
 #rec.recording{background:#8c2d24;color:#fff4ef;border-color:#ff8f7d;box-shadow:0 0 14px #ff6e5755}
@@ -215,7 +221,7 @@ dialog .field{display:flex;flex-direction:column;gap:4px;margin:10px 0;font-size
  .jacks .jack{flex:1;min-width:36px}.fieldGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
  #coach{bottom:6px;right:3vw}#workspace{padding-inline:6px}
 }
-@media(max-width:370px){.brand svg{display:none}.filing button{padding:0 4px}.global .inlineKnob span{max-width:58px}.transport button{padding:0 4px}}
+@media(max-width:370px){.projectPicker button,.brand svg{display:none}.filing button{padding:0 4px}.global .inlineKnob span{max-width:58px}.transport button{padding:0 4px}}
 
 
 .jacks .jack{flex:1 1 37px;max-width:79px}

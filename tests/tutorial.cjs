@@ -12,9 +12,10 @@ browser(async({evaluate:E,click,resize,reload,send,errors,profile})=>{
     await E('$("#findStudy").value='+JSON.stringify(word)+';$("#findStudy").dispatchEvent(new Event("input"))');
   }
   try{
-    await check('location.protocol==="file:"&&!navigator.onLine&&projects.length===76&&Studies.size===67');
+    await check('location.protocol==="file:"&&!navigator.onLine&&projects.length===76+albumTracks.size&&Studies.size===67');
+    const firstStudy=await E('9+albumTracks.size');
     const codes=Array.from({length:67},(_,j)=>'x'+String(j+1).padStart(2,'0'));
-    assert.deepEqual(await E('Array.from($("#preset").options).slice(9).map(o=>o.text.slice(0,3))'),codes);
+    assert.deepEqual(await E('Array.from($("#preset").options).slice('+firstStudy+').map(o=>o.text.slice(0,3))'),codes);
     await click('#learn');await click('#guidedBank');
     await check('$$(".studyRow").length===67');
     await click('[data-group="Single effects"]');await check('$$(".studyRow").length===13');
@@ -59,7 +60,7 @@ browser(async({evaluate:E,click,resize,reload,send,errors,profile})=>{
     console.log('file, search, playback, A/B, trace, guided jacks, save, reload, custom setting passed');
     let connections=0;
     for(const [n,code] of codes.entries()){
-      const j=n+9;
+      const j=n+firstStudy;
       await E('switchProject(projects['+j+'],'+j+')');
       await check('project.study==="'+code+'"&&!$("#studyWire").disabled&&$("#studyNotes").innerText.includes(Studies.get().term[0])');
       await E('$("#studyFind").click()');

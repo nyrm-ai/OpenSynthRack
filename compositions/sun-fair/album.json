@@ -1,0 +1,153 @@
+{
+  "format": 1,
+  "title": "When the Sun Came Back",
+  "id": "sun-fair",
+  "composer": "ChatGPT",
+  "credits": "Composition and sound design by ChatGPT (OpenAI). Creative direction by Nyrm.",
+  "cover": "cover.jpg",
+  "description": "The night lasted three hundred years. Then, one morning, somebody heard wheels.",
+  "tracks": [
+    {
+      "id": "they-rolled-the-sun-in-on-a-cart",
+      "file": "01 - They Rolled the Sun In on a Cart.opensynthrack.json",
+      "version": "1.0",
+      "seconds": 392,
+      "exitBars": 7,
+      "fade": 8,
+      "transition": "blend",
+      "energy": 0.61,
+      "brightness": 0.42,
+      "tension": 0.36,
+      "tags": [
+        "Wheel fiddle",
+        "7/8"
+      ],
+      "notes": "A wheel fiddle and a pipe tow the cart uphill in two short steps and one long one. Halfway up, the axle sticks. The bass lute has to push.",
+      "instructions": "Dog on the bridge · Bring up the wooden rattle under the drone."
+    },
+    {
+      "id": "the-beekeeper-s-carillon",
+      "file": "02 - The Beekeeper’s Carillon.opensynthrack.json",
+      "version": "1.0",
+      "seconds": 448,
+      "exitBars": 4,
+      "fade": 6,
+      "transition": "blend",
+      "energy": 0.52,
+      "brightness": 0.81,
+      "tension": 0.24,
+      "tags": [
+        "Bell rain",
+        "broken beat"
+      ],
+      "notes": "It has rained honey all night. Two bronze bells spill over a shuffle of cross-cut hats while a bed of violas holds still. Listen for the whole hive to duck under the awning.",
+      "instructions": "Rain · Send the large bell bouncing across the roofs."
+    },
+    {
+      "id": "the-clockmaker-s-orange-tree",
+      "file": "03 - The Clockmaker's Orange Tree.opensynthrack.json",
+      "version": "1.0",
+      "seconds": 411,
+      "exitBars": 3,
+      "fade": 7,
+      "transition": "blend",
+      "energy": 0.46,
+      "brightness": 0.68,
+      "tension": 0.54,
+      "tags": [
+        "Double manual",
+        "3/4"
+      ],
+      "notes": "The winding key taps out four notes. The lower hand steals them, the gears start ticking in twos against threes, and a choir grows out of the case.",
+      "instructions": "Four foot stop · Double the top line with a little silver string."
+    },
+    {
+      "id": "disco-is-a-form-of-sunlight",
+      "file": "04 - Disco Is a Form of Sunlight.opensynthrack.json",
+      "version": "1.0",
+      "seconds": 461,
+      "exitBars": 4,
+      "fade": 4,
+      "transition": "blend",
+      "energy": 0.94,
+      "brightness": 0.7,
+      "tension": 0.65,
+      "tags": [
+        "Cathedral rave"
+      ],
+      "notes": "The cathedral borrowed a sound system. Four notes climb from the arcade to the choir loft. At 0:40 the lights go out. Count the snare hits until the roof lifts.",
+      "instructions": "Pump · Move toward zero to hear the chords stop ducking under the kick."
+    },
+    {
+      "id": "where-the-pear-trees-used-to-be",
+      "file": "05 - Where the Pear Trees Used to Be.opensynthrack.json",
+      "version": "1.0",
+      "seconds": 406,
+      "exitBars": 3,
+      "fade": 8,
+      "transition": "dip",
+      "energy": 0.2,
+      "brightness": 0.35,
+      "tension": 0.29,
+      "tags": [
+        "Orchard waltz",
+        "3/4"
+      ],
+      "notes": "A boxwood flute remembers the walk to a house that is gone. The viola takes the tune somewhere else entirely. At the one-minute mark the flute finds the path again.",
+      "instructions": "Upstairs · Let the voices in the upstairs window sing a little louder."
+    },
+    {
+      "id": "the-undertaker-takes-the-day-off",
+      "file": "06 - The Undertaker Takes the Day Off.opensynthrack.json",
+      "version": "1.0",
+      "seconds": 450,
+      "exitBars": 4,
+      "fade": 6,
+      "transition": "blend",
+      "energy": 0.55,
+      "brightness": 0.5,
+      "tension": 0.3,
+      "tags": [
+        "Fretless strut"
+      ],
+      "notes": "For once nobody needs him. He puts down the shovel and picks up a fretless bass. The band gives him eight bars all to himself.",
+      "instructions": "Glide · Stretch the little slides between his notes."
+    },
+    {
+      "id": "the-saint-of-stolen-electricity",
+      "file": "07 - The Saint of Stolen Electricity.opensynthrack.json",
+      "version": "1.0",
+      "seconds": 482,
+      "exitBars": 4,
+      "fade": 5,
+      "transition": "blend",
+      "energy": 0.89,
+      "brightness": 0.6,
+      "tension": 0.76,
+      "tags": [
+        "Processional",
+        "hard dance"
+      ],
+      "notes": "Pipers steal lightning from a chapel. A pair of plucked brass strings leads the charge, then the doors open onto the choir. The boots come back at 1:18.",
+      "instructions": "Teeth · Open the filter to hear the horse buck."
+    },
+    {
+      "id": "everyone-who-made-it-home",
+      "file": "08 - Everyone Who Made It Home.opensynthrack.json",
+      "version": "1.0",
+      "seconds": 620,
+      "exitBars": 4,
+      "fade": 12,
+      "transition": "blend",
+      "energy": 0.18,
+      "brightness": 0.65,
+      "tension": 0.12,
+      "tags": [
+        "Homecoming"
+      ],
+      "notes": "Even the swallows have learned the tune. Listen for the sky to change color at 1:00 and the whistle to rise above the long table twenty seconds later. There is a place for you, too.",
+      "instructions": "Open window · Bring the synthetic birds closer. They return in the last few bars."
+    }
+  ],
+  "composerId": "chatgpt"
+}

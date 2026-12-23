@@ -51,7 +51,7 @@ Open **Learn → Learning to compose** for 13 listening challenges. Each starts 
 
 The note log includes recent Phrase player and Step sequencer events, up to 8,192. Choose a player to recover its last 16 onsets as a page. Gaps are measured in beats. The last step uses its own duration. The note log cannot recover an oscillator, an effect tail or the original mix. Save the WAV as well when the sound matters.
 
-**Bookmark now** keeps up to six moments in the current tab. Keep playback running to return. The engine rebuilds the original performance from the seed and timed edits in silence at up to four times normal speed. Stop cancels. Very long restores take time. A bookmark needs a settled rack and a replay log within 8,192 edits and an estimated 16 MiB. Finish a recording before returning.
+**Bookmark now** saves a moment locally. Catch keeps six recent shortcuts in this tab. Open **Saved moments** to revisit, export, rename or branch [persistent bookmarks](HISTORY.md) across restarts. The engine rebuilds the original performance from the seed and timed edits in silence at up to four times normal speed. Stop cancels. Very long restores take time. A bookmark needs a settled rack and a replay log within 8,192 edits and an estimated 16 MiB. Finish a recording before returning.
 
 **Keep branch** saves the editable rack and live test values. Return to a parent to start another branch. A star helps identify favorites. **Borrow dials** copies settings for the matching modules selected with Sub-rack. The tree keeps the newest 32 entries in this tab. Save a favorite rack to disk before closing. Save and Open start playback from the beginning.
 

@@ -16,21 +16,24 @@ async function speakersDialog(){
   }catch(e){panel.textContent=e.message}
 }
 async function play(){
+  if(Deck.paused){Deck.pause();return}
   if(live.running||$('#play').disabled)return;
   $('#play').disabled=true;setState('Starting');
   try{
-    if(!await live.start(project))return;
+    if(!await live.start(project,Deck.job?.fade||0))return;
+    Deck.start();
     showLayout();setState(live.muted?'Muted':'Playing');
     if(typeof Tutorials!=='undefined')Tutorials.sync();
     const noOutput=!project.modules.some(m=>['pan','output','direct'].includes(m.type)&&!m.bypass);
     if(noOutput)notify('No active output. Add Stereo Out or Spatial Pan and patch a sound into it.');
     else if(live.layout.fallback)notify('Speaker fallback active. Open speaker setup for the available channels.');
     else notify();
-  }catch(e){live.stop();setState('Stopped');fail(e)}
+  }catch(e){live.stop();Deck.stop('error');setState('Stopped');fail(e)}
   finally{$('#play').disabled=false}
 }
 let recTimer=0;
 function updateRecButton(){
+  updatePauseButton();
   const b=$('#rec');if(!b)return;
   if(!live.recording){
     b.textContent='●  Rec';b.setAttribute('aria-pressed','false');b.classList.remove('recording');
@@ -72,6 +75,8 @@ async function finishTake(){
   take=null;
 }
 async function toggleRecord(folder=null){
+  if(!live.recording&&live.running&&(lastStatus?.mixing||lastStatus?.swapping||lastStatus?.revision!==live.revision))return notify('Wait for the track change to finish before recording.');
+  if(Deck.paused||Deck.ending)return notify('Resume the performance before recording.');
   if(Score.seeking)return notify('Wait for the bookmark to finish rebuilding.');
   if(finishing)return finishing;
   if(live.recording){
@@ -110,7 +115,7 @@ async function toggleRecord(folder=null){
 async function stop(){
   Score.cancel();
   if(live.recording||finishing)await toggleRecord();
-  live.stop();setState('Stopped');
+  live.stop();Deck.stop();setState('Stopped');
 }
 function scale(level){
   zoom=Math.max(.65,Math.min(1.6,+level.toFixed(2)));
@@ -132,10 +137,11 @@ function shelfDialog(){
 }
 function boot(){
   projects=factoryBank(Library).map(p=>Project.normalize(p,Library));
+  projects.push(...albumTracks.keys());
   Studies.init();
-  $('#play').onclick=play;$('#stop').onclick=stop;
+  $('#play').onclick=play;$('#pause').onclick=Deck.pause;$('#stop').onclick=stop;
   $('#rec').onclick=()=>toggleRecord();
-  $('#mute').onclick=()=>{live.mute(!live.muted);setState(live.running?(live.muted?'Muted':'Playing'):'Ready')};
+  $('#mute').onclick=()=>{live.mute(!live.muted);ListeningHistory.mute(live.muted);setState(Deck.paused?'Paused':live.running?(live.muted?'Muted':'Playing'):'Ready')};
   $('#speakers').onclick=speakersDialog;
   modal.addEventListener('close',()=>live.stopTest());
   $('#new').onclick=()=>askToReplace(()=>switchProject({version:2,name:'Untitled'}));
@@ -143,7 +149,7 @@ function boot(){
   $('#open').onclick=()=>$('#loadFile').click();
   $('#loadFile').onchange=e=>{openProject(e.target.files[0]);e.target.value=''};
   $('#sampleFile').onchange=e=>{readSample(e.target.files[0]);e.target.value=''};
-  $('#learn').onclick=guide;
+  $('#learn').onclick=()=>{Lounge.mode('build');guide()};
   $('#prev').onclick=()=>choose(current<0?projects.length-1:(current+projects.length-1)%projects.length);
   $('#next').onclick=()=>choose((current+1)%projects.length);
   $('#preset').onchange=e=>choose(e.target.value);
@@ -165,7 +171,7 @@ function boot(){
   let pan;
   viewport.onpointerdown=e=>{
     if(e.button!==1&&!(e.button===0&&e.altKey))return;
-    if(e.target.closest('.dial,.jack'))return;
+    if(e.button!==1&&e.target.closest('.dial,.jack,button,input,select,.modHead'))return;
     e.preventDefault();viewport.setPointerCapture(e.pointerId);
     pan={x:e.clientX,y:e.clientY,startX:viewport.scrollLeft,startY:window.scrollY};viewport.classList.add('panning');
   };
@@ -199,4 +205,4 @@ function boot(){
   toggleLibrary(innerWidth>800);showLayout();readyForRecovery=true;
   notify(Studies.get()?'Press Play to listen. A and B compare one change in this patch.':'Press Play for '+project.name+'. Explore the numbered examples, Module basics, or choose Learn for a guided build.');
 }
-try{boot()}catch(e){fail(e);console.error(e);throw e}
+try{boot();RackNav.init();Lounge.init();if(typeof InstrumentShelf!=='undefined')InstrumentShelf.init()}catch(e){fail(e);console.error(e);throw e}

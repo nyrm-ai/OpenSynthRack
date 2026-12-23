@@ -205,6 +205,26 @@ const Project = (() => {
       check(count<=limits.totalSeconds*limits.sampleRate, 'Project audio exceeds 120 seconds.');
     }
   }
+  // Optional performance choices. A plain project always opens at its saved settings.
+  function profiles(raw) {
+    record(raw,'playback profiles');
+    const choices={};
+    for(const [key,entry] of Object.entries(raw)){
+      check(['canonical','living','unbound'].includes(key),'Unknown playback profile.');
+      record(entry,'a playback profile');
+      const settings={};
+      if(own(entry,'seed'))settings.seed=number(entry.seed,1,4294967295,'Profile seed',true);
+      for(const [name,lo,hi] of [['intensity',0,1],['swing',0,.48],['bpm',40,200]]){
+        if(!own(entry,name))continue;
+        const range=list(entry[name],name,2,2);
+        const low=number(range[0],lo,hi,name);
+        settings[name]=[low,number(range[1],low,hi,name)];
+        check(key!=='canonical'||range[0]===range[1],'A reference performance needs fixed values.');
+      }
+      choices[key]=settings;
+    }
+    return choices;
+  }
   function normalize(raw,lib) {
     record(raw,'an OpenSynthRack project');
     if(raw.version===1) raw=migrate(raw);
@@ -232,6 +252,7 @@ const Project = (() => {
     if(own(raw,'study'))check(typeof raw.study==='string'&&/^[xy][0-9]{2}$/.test(raw.study),'Invalid study identifier.');
     return {version:2,name:label(value(raw,'name','Untitled')),description,
       ...(own(raw,'study')?{study:raw.study}:{}),
+      ...(own(raw,'profiles')?{profiles:profiles(raw.profiles)}:{}),
       seed:number(value(raw,'seed',1),1,4294967295,'Seed',true),
       bpm:number(value(raw,'bpm',90),40,200,'Tempo'),
       swing:number(value(raw,'swing',0),0,.48,'Swing'),
@@ -284,7 +305,21 @@ const Project = (() => {
       return {...m,shelf:'main'};
     });
     const p=normalize({version:2,name:raw.name,modules,cables:raw.cables,macros:value(raw,'macros',[])},lib);
-    return {version:2,kind:'subrack',name:p.name,modules:p.modules,cables:p.cables,macros:p.macros};
+    const b={version:2,kind:'subrack',name:p.name,modules:p.modules,cables:p.cables,macros:p.macros};
+    // Descriptive data only. Graph wiring and exposed jacks come from the validated modules.
+    if(own(raw,'instrument')){
+      const t=record(raw.instrument,'instrument metadata');
+      check(t.version===1,'Unsupported instrument metadata version.');
+      check(t.kind==='instrument'||t.kind==='ensemble','Choose an instrument or an ensemble.');
+      check(typeof t.id==='string'&&/^[a-z0-9][a-z0-9-]{0,95}$/.test(t.id),'Invalid instrument ID.');
+      const range=list(t.range,'MIDI range',2,2).map(n=>number(n,0,127,'MIDI note',true));
+      check(range[0]<=range[1],'The low note must come first.');
+      b.instrument={version:1,id:t.id,kind:t.kind,family:label(t.family),role:label(t.role),
+        tags:list(t.tags,'Instrument tags',24).map(tag=>label(tag,48)),range,phrase:label(t.phrase),
+        level:number(t.level,.01,1,'Audition level'),articulation:label(t.articulation,256),
+        description:label(t.description,512),author:label(t.author,160)};
+    }
+    return b;
   }
   function insert(p,raw,lib,shelfId) {
     const shelf=destination(p,shelfId), b=bundle(raw,lib);
@@ -377,5 +412,5 @@ const Project = (() => {
     try {raw=JSON.parse(text)} catch {throw new Error('Invalid project JSON.')}
     return validated(raw,lib);
   }
-  return Object.freeze({limits,normalize,order,add,extract,bundle,insert,encode,decode,stringify,parse});
+  return Object.freeze({limits,profiles,normalize,order,add,extract,bundle,insert,encode,decode,stringify,parse});
 })();

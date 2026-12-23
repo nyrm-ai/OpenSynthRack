@@ -1,0 +1,58 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const cp=require('node:child_process');
+const engine=require('../opensynthrack.cjs').loadEngine();
+const {Project,Library,prepareGraph,Speakers,stereoPCM}=engine;
+const bank=require('../core/instrument-bank.js')(Project,Library);
+const stereo=Speakers.resolve({mode:'stereo'},2);
+const get=id=>bank.stock.find(b=>b.instrument.id===id);
+assert(bank.stock.length>=20);
+assert.equal(new Set(bank.stock.map(b=>b.instrument.id)).size,bank.stock.length);
+for(const b of bank.stock){
+  assert.deepEqual(Project.parse(Project.stringify(b,Library),Library),b);
+  const info=bank.inspect(b);
+  assert(info.listen.length&&info.controls.length&&info.author);
+  const demo=bank.demo(b);
+  assert(demo.modules.some(m=>m.type==='book'));
+  const samples=new Int16Array(stereoPCM(prepareGraph(demo,stereo),.8,48000),44);
+  assert(samples.some(v=>Math.abs(v)>250),b.name+' should sound');
+  const p=Project.normalize({version:2,name:'Independent'},Library);
+  const a=Project.insert(p,b,Library),c=Project.insert(p,b,Library);
+  assert.notEqual(a[0].id,c[0].id);
+  assert.equal(bank.instances(p,b).length,2);
+  const changed=structuredClone(p);changed.cables.shift();
+  assert.equal(bank.instances(changed,b).length,1);
+  const macro=p.macros[0];
+  const m=a.find(m=>m.id===macro.id);
+  assert(m);
+  const initial=JSON.stringify(c);
+  m.params[macro.key]=0;
+  assert.equal(JSON.stringify(c),initial);
+}
+const effect=Project.bundle({version:2,kind:'subrack',name:'Filter',cables:[],modules:[{id:'filter',type:'filter'}]},Library);
+assert(bank.demo(effect).modules.some(m=>m.type==='piano'));
+const bass=get('oil-slick'),locks=new Set(['lad.cutoff']);
+const v=bank.vary(bass,locks,3);
+assert.deepEqual(bank.vary(bass,locks,3),v);
+assert.notDeepEqual(v,bass);
+const cutoff=b=>b.modules.find(m=>m.id==='lad').params.cutoff;
+assert.equal(cutoff(v),cutoff(bass));
+assert.throws(()=>Project.bundle({...bass,instrument:{...bass.instrument,range:[96,52]}},Library));
+assert.throws(()=>Project.bundle({...bass,instrument:{...bass.instrument,version:100}},Library));
+const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'osr-voices-'));
+const cli=(...args)=>JSON.parse(cp.execFileSync(process.execPath,[path.join(__dirname,'../opensynthrack.cjs'),'instruments',...args,'--compact'],{encoding:'utf8'}));
+try{
+  const wav=path.join(tmp,'preview.wav'),proj=path.join(tmp,'music.opensynthrack.json'),voice=path.join(tmp,'voice.opensynthrack.instrument.json');
+  assert.equal(cli('list').count,bank.stock.length);
+  assert(cli('find','--tags','warm,bowed').instruments.some(t=>t.id==='cedar-viola'));
+  assert.deepEqual(cli('inspect','oil-slick').graph,bass);
+  cli('new','slide-rule','--out',proj,'--shift','-12');
+  assert(Project.parse(fs.readFileSync(proj,'utf8'),Library).modules.some(m=>m.type==='player'&&m.params.shift===-12));
+  cli('export','winter-consort','--out',voice);
+  assert.equal(cli('list','--dir',tmp).count,bank.stock.length+1);
+  const inserted=cli('insert',voice,'--into',proj,'--out',path.join(tmp,'new.json'));
+  assert.equal(inserted.player.notes.length,3);
+  cli('audition','brushwire','--seconds','0.5','--out',wav);
+  assert.equal(fs.statSync(wav).size,44+48000*2);
+  console.log(bank.stock.length,'instrument round trips, audition renders, independent instances, locks and CLI passed.');
+}finally{fs.rmSync(tmp,{recursive:true,force:true})}

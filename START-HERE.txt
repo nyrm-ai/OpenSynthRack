@@ -1,7 +1,14 @@
-OpenSynthRack 0.4.0
+OpenSynthRack 0.5.0
 
 Extract the entire ZIP into one folder. Open PLAY.html in desktop Chrome.
 Start at a low volume and press Play. The studio works offline.
+
+Choose Listen to import a music folder or create a timed queue. Perform shows
+your live controls. Build opens the patch. Right-click a jack to search for a
+connection. Try Instruments to audition or customize a voice.
+
+History and performance bookmarks stay in this browser. Open History to
+export, delete, or turn off collection. Use Catch to keep a moment.
 
 Try Examples and search for x67 to play The House Remembers. Listen for the
 low string imitating the piano. Turn How far back? and hear the choir change.

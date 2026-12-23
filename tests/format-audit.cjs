@@ -1,0 +1,42 @@
+'use strict';
+const assert=require('node:assert/strict'),path=require('node:path');
+const {execFileSync}=require('node:child_process');
+const {describe}=require('../tools/manifest.cjs');
+const schema=require('../docs/score-v2.schema.json');
+const {version}=require('../package.json');
+const env=require('../opensynthrack.cjs').loadEngine();
+const {Library,Project}=env;
+const bank=require('../core/instrument-bank.js')(Project,Library);
+assert.deepEqual(schema.$defs.module.properties.type.enum,Object.keys(Library).sort());
+for(const k of ['modules','shelves','macros','cables'])assert.equal(schema.properties[k].maxItems,Project.limits[k]);
+assert.equal(schema.$defs.module.properties.pcm.maxLength,4*Math.ceil(Project.limits.seconds*Project.limits.sampleRate*2/3));
+for(const score of [...env.factory,...env.examples.map(s=>s.project),...env.basics.map(s=>s.project),...bank.stock]){
+  const m=describe(score,env,version),text=Project.stringify(score,Library);
+  assert.equal(m.kind,score.kind||'project');
+  assert.equal(m.normalizedBytes,Buffer.byteLength(text));
+  assert.deepEqual(m.modules.map(e=>e.id),score.modules.map(e=>e.id));
+  assert.deepEqual(m.runtime.moduleTypes,[...new Set(score.modules.map(m=>m.type))].sort());
+  assert.deepEqual(m.external,[]);
+  assert.match(m.normalizedSha256,/^[0-9a-f]{64}$/);
+}
+const asset=Project.encode(new Int16Array([-32768,-1,0,1,32767]));
+const p=Project.normalize({version:2,modules:[{id:'bell',type:'sampler',pcm:asset}]},Library);
+const assetData=describe(p,env,version).embedded;
+assert.equal(assetData.length,1);
+assert.equal(assetData[0].pcmBytes,10);assert.equal(assetData[0].encodedBytes,16);
+assert.equal(assetData[0].sha256,describe(Project.extract(p,['bell'],'Sample'),env,version).embedded[0].sha256);
+const preview=score=>Buffer.from(env.stereoPCM(env.prepareGraph(score,env.Speakers.resolve({mode:'stereo'},2)),.25,48000));
+const saved=env.factory[1],edited=structuredClone(saved);
+edited.description='Layout test';edited.modules[0].name='A new label';edited.modules[0].collapsed=true;
+edited.shelves.reverse();edited.macros=[];
+assert.notEqual(describe(saved,env,version).normalizedSha256,describe(edited,env,version).normalizedSha256);
+assert.deepEqual(preview(saved),preview(edited));
+assert.throws(()=>describe({...saved,version:998},env,version),/v2 project/);
+assert.throws(()=>describe({version:2,modules:[{id:'x',type:'missing'}]},env,version),/Unknown module/);
+const sidecar=JSON.parse(execFileSync(process.execPath,[path.resolve(__dirname,'../tools/manifest.cjs'),
+  path.resolve(__dirname,'../compositions/The Bell Below.opensynthrack.json')],{encoding:'utf8'}));
+assert.equal(sidecar.runtime.version,version);
+assert.equal(sidecar.modules.length,29);
+assert.ok(sidecar.fileBytes>0&&sidecar.normalizedBytes>0);
+assert.match(sidecar.fileSha256,/^[0-9a-f]{64}$/);
+console.log('Registry, limits, manifests, embedded assets, presentation-only edits and unknown versions passed.');

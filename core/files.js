@@ -34,17 +34,46 @@ function askToReplace(fn){
 }
 function saveDialog(after){
   const body=popup('Save project'),name=input(project.name),desc=input(project.description,1000),msg=el('p','error');
+  const details=el('details','profileChoices');
+  const profiles=dropdown([['keep',project.profiles?'Keep authored profiles':'Keep current settings'],
+    ['seed','Fresh seeds only'],['ranges','Fresh seeds and bounded controls'],['off','Remove profiles']],'keep',renderProfiles);
+  profiles.id='saveProfiles';
+  const ranges=el('div','fieldGrid');
+  const inputs={};
+  for(const [key,title,lo,hi,delta] of [['bpm','Tempo',40,200,6],['swing','Swing',0,.48,.04],['intensity','Intensity',0,1,.16]]){
+    const x=el('input');
+    x.type='number';x.min=0;x.max=hi-lo;x.step='any';x.value=delta;
+    inputs[key]={x,lo,hi};
+    ranges.append(field(title+' ±',x));
+  }
+  function renderProfiles(){ranges.hidden=profiles.value!=='ranges'}
+  details.append(el('summary','','Playback profiles'),profiles,
+    el('p','','Canonical keeps this take’s starting settings. Living draws a fresh seed with half the allowed variation. Unbound can use the full range.'),ranges);
+  renderProfiles();
   function commit(){
     try{
-      const next=Project.normalize({...project,name:name.value.trim(),description:desc.value},Library);
+      const candidate={...project,name:name.value.trim(),description:desc.value};
+      if(profiles.value==='off')delete candidate.profiles;
+      if(['ranges','seed'].includes(profiles.value)){
+        candidate.profiles={canonical:{seed:project.seed},living:{},unbound:{}};
+        if(profiles.value==='ranges')for(const [key,{x,lo,hi}] of Object.entries(inputs)){
+          if(!x.value||!x.validity.valid)throw Error('Check the '+key+' range.');
+          for(const [kind,factor] of [['living',.5],['unbound',1]]){
+            const delta=factor*x.valueAsNumber;
+            candidate.profiles[kind][key]=[Math.max(lo,project[key]-delta),Math.min(hi,project[key]+delta)];
+          }
+        }
+      }
+      const next=Project.normalize(candidate,Library);
       saveJSON(next);Studies.adopt();project.name=next.name;project.description=next.description;
+      if(next.profiles)project.profiles=next.profiles;else delete project.profiles;
       stash();clearTimeout(recoveryTimer);dirty=false;current=-1;projectHeader();closeDialog();
       notify('Download requested · '+fileName(next.name,'.opensynthrack.json')+'. Check your browser downloads.');
       if(typeof after==='function')after();
     }catch(e){msg.textContent=e.message}
   }
   const save=button('Save file',commit,'primary');save.id='saveFile';name.id='fileName';
-  body.append(field('Project name',name),field('Notes',desc),el('p','','The file includes all shelves, controls, cables, sequences, arrangement, seed and imported sounds. Device settings stay on this computer.'),msg,row(button('Cancel',closeDialog),save));
+  body.append(field('Project name',name),field('Notes',desc),el('p','','The file includes all shelves, controls, cables, sequences, arrangement, seed and imported sounds. Device settings stay on this computer.'),details,msg,row(button('Cancel',closeDialog),save));
   name.onkeydown=e=>{if(e.key==='Enter')commit()};name.focus();name.select();
 }
 function openExtras(){

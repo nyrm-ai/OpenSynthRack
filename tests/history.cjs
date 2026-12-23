@@ -1,0 +1,95 @@
+'use strict';
+// Real offline audio worklet + browser storage. The profile is fresh for this run.
+const browser=require('./browser.cjs'),assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+browser(async({evaluate:E,click,reload,profile,errors,resize})=>{
+  const until=async expr=>{
+    for(let i=0;i<130;i++){if(await E('!!('+expr+')'))return;await sleep(60)}
+    throw Error(expr+' '+JSON.stringify(errors)+' '+await E('$("#notice").textContent'));
+  };
+  const act=label=>E('Array.from(document.querySelectorAll(".listeningHistory button")).find(b=>b.textContent==='+JSON.stringify(label)+').click()');
+  const download=async suffix=>{
+    for(let i=0;i<80;i++){
+      const file=fs.readdirSync(profile).find(f=>f.endsWith(suffix));
+      if(file)return fs.readFileSync(path.join(profile,file));
+      await sleep(50);
+    }
+    throw Error('Missing download '+suffix);
+  };
+  const flush=()=>E('ListeningHistory.flush()');
+  await E('ListeningHistory.init()');
+  await click('#play');await until('lastStatus?.frame>26000 && lastStatus.peak>.001');
+  await E(`ListeningHistory.start({id:'example-a',score:project,title:'=Alpha',album:'Orchard',composer:'Someone',
+    mode:'Listen',profile:'Living',selection:'manual',trackTags:['bowed'],playlist:'Autumn',transition:'fade'})`);
+  await sleep(120);
+  await E('live.setState("danger",.3);live.param(null,"intensity",.7);ListeningHistory.pause(true)');
+  await sleep(120);
+  await E('ListeningHistory.mute(true);ListeningHistory.pause(false)');
+  await sleep(120);
+  await E('ListeningHistory.mute(false)');
+  await sleep(120);
+  await E('ListeningHistory.end("skip");ListeningHistory.start({id:"example-a",title:"=Alpha",score:project,selection:"manual"})');
+  const first=await E('ListeningHistory.data({query:"orchard"}).plays[0]');
+  assert.match(first.contentHash,/^sha256:[0-9a-f]{64}$/);
+  assert(first.elapsedMs-first.playbackMs>=90&&first.playbackMs-first.activeMs>=90);
+  assert.equal(first.runsMs.length,2);assert.equal(first.reason,'skip');
+  assert(first.events.some(e=>e.type==='external'&&e.key==='danger'));
+  assert(first.events.some(e=>e.type==='parameter'&&e.key==='intensity'));
+  assert.equal(await E('ListeningHistory.summary({query:"=Alpha"}).replays'),1);
+  assert.equal(await E('ListeningHistory.summary({query:"=Alpha"}).early'),1);
+  await E('ListeningHistory.favorite("example-a",true)');
+  await until('ListeningHistory.data().moments.length===1');await flush();
+  await click('#catchBtn');await click('#momentExcerpt');
+  await click('.saveMoment');await until('ListeningHistory.data().moments.length===2');await flush();
+  const check=await E('ListeningHistory.data().moments.find(x=>x.clip)');
+  assert(check.frame>0&&check.contentHash);assert.equal(check.version,1);
+  await E('closeDialog();ListeningHistory.end("stop")');
+  await click('#stop');await flush();
+  await reload();await E('ListeningHistory.init()');
+  assert.equal(await E('ListeningHistory.isFavorite("example-a")'),true);
+  assert.equal(await E('ListeningHistory.data().moments.length'),2);
+  await E('ListeningHistory.open("moments")');
+  await act('WAV');const wav=await download('.wav');assert.equal(wav.toString('ascii',0,4),'RIFF');
+  await act('Receipt JSON');const receipt=JSON.parse(await download('.receipt.json'));
+  assert(receipt.origin&&receipt.journal.length>=2&&receipt.clip.base64&&receipt.project.modules.length);
+  await click('.lhEntry .line button:nth-child(2)');await until('live.running&&!Score.seeking&&lastStatus?.frame>0&&lastStatus?.peak>.001');
+  assert.equal(await E('live.getState("danger")'),.3);
+  assert(await E('project.name.endsWith("Branch")&&dirty'));
+  await click('#catchBtn');await click('.saveMoment');await until('ListeningHistory.data().moments.length===3');
+  assert.equal(await E('ListeningHistory.data().moments[0].parent'),check.id);
+  await E('closeDialog();ListeningHistory.open("plays")');
+  await E('$("#historySearch").value="=Alpha";$("#historySearch").dispatchEvent(new Event("input"))');
+  await act('plays CSV');const csv=(await download('.csv')).toString();
+  assert(csv.includes("'=Alpha")&&csv.includes('contentHash'));
+  await act('History JSON');
+  const json=JSON.parse(await download('opensynthrack-history.json'));
+  assert.equal(json.plays.length,2);
+  await act('Delete 2 plays');await act('Delete permanently');
+  await until('ListeningHistory.data({query:"=Alpha"}).plays.length===0');
+  await click('#historyEnabled');await E('closeDialog()');await click('#stop');await flush();
+  await reload();await E('ListeningHistory.init()');
+  assert.equal(await E('ListeningHistory.enabled'),false);
+  const n=await E('ListeningHistory.data().plays.length');
+  await click('#play');await until('lastStatus?.running&&lastStatus.frame>10000');
+  await click('#mute');await E('Deck.pause()');await sleep(80);
+  await E('Deck.pause()');await click('#mute');await click('#stop');await flush();
+  assert.equal(await E('ListeningHistory.data().plays.length'),n);
+  await E('ListeningHistory.open("moments")');await act('Delete 3 moments');await act('Delete permanently');
+  await until('ListeningHistory.data().moments.length===0');await flush();
+  await resize(390,844,true);
+  await E('ListeningHistory.open()');
+  assert(await E('$("#dialog").scrollWidth<=$("#dialog").clientWidth+1'));
+  await click('#historyEnabled');await E('closeDialog()');
+  await resize(1366,768,false);
+  await click('#play');await until('lastStatus?.running&&lastStatus.frame>10000');
+  await click('#mute');await sleep(120);await click('#mute');
+  await E('Deck.pause()');await sleep(120);await E('Deck.pause()');await click('#stop');
+  await flush();
+  const p=await E('ListeningHistory.data().plays[0]');
+  assert.equal(p.reason,'stop');
+  assert(p.elapsedMs-p.playbackMs>=90&&p.playbackMs-p.activeMs>=90);
+  assert.deepEqual(p.events.map(e=>e.type).filter(t=>['mute','pause'].includes(t)),['mute','mute','pause','pause']);
+  assert.deepEqual(errors,[]);
+  console.log('History, clocks, ratings, filters, receipts, worklet return, branching, opt-out and deletion passed.');
+}).catch(e=>{console.error(e);process.exitCode=1});

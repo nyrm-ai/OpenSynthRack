@@ -4,6 +4,20 @@ This guide is designed for AI agents and scriptable composers who want to unders
 
 For phrase writing, musical analysis and excerpts, see [Composition tools](#composition-tools).
 
+## Find existing material
+
+```sh
+node opensynthrack.cjs library list --dir Music
+node opensynthrack.cjs albums list --dir Music
+node opensynthrack.cjs playlists list --dir Playlists
+node opensynthrack.cjs instruments find --tags bowed,warm
+node opensynthrack.cjs instruments inspect cedar-viola
+node opensynthrack.cjs instruments new cedar-viola --out sketch.opensynthrack.json
+node opensynthrack.cjs validate sketch.opensynthrack.json
+```
+
+The first three commands read files on disk, including nested folders. They do not read browser history or IndexedDB. Use the returned file path relative to the scanned directory for project commands. The browser can import an exported playlist after its music folders are available. See [collection formats](LISTEN.md), [instrument commands](INSTRUMENTS.md) and [dependency manifests](PROCEDURAL.md).
+
 ## 1. Fast CLI Quickstart
 
 Run via `opensynthrack.bat` (uses Node on your PATH on Windows) or `node opensynthrack.cjs`:

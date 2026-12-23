@@ -28,6 +28,8 @@ By contributing, you agree to make your contribution available under this projec
 
 ## Preparing a release
 
+Keep private collections outside tracked source. Detach any locally installed album script from PLAY.html before preparing a release. Test with a fresh profile and check both ZIPs for private files. The release tool refuses an attached local catalog.
+
 Update the version in `package.json`, the studio and listening room headers and `START-HERE.txt`. Run the full tests. From a clean commit, run `node tools/release.cjs` with Git on PATH. It writes two versioned ZIPs and `SHA256SUMS` under `dist/`. The Studio archive has the full playable instrument, lessons and editable scores. The source archive adds the CLI, tests, reference recordings, documentation and listening room.
 
 Extract both into fresh folders and open PLAY.html in each. Open index.html in the source archive to try the excerpts. The source tree is also a static site with index.html at its root. No deployment or package publication runs automatically.

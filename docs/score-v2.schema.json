@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OpenSynthRack v2 project or instrument",
+  "description": "Structural checks for v2 JSON. Project.parse and the matching module registry perform semantic, graph and resource checks.",
+  "type": "object",
+  "required": ["version"],
+  "properties": {
+    "version": {"const": 2},
+    "kind": {"enum":["project","subrack"]},
+    "name": {"$ref":"#/$defs/label"},
+    "description": {"type":"string","maxLength":1000},
+    "study": {"type":"string","pattern":"^[xy][0-9]{2}$"},
+    "seed": {"$ref":"#/$defs/seed"},
+    "bpm": {"$ref":"#/$defs/bpm"},
+    "swing": {"$ref":"#/$defs/swing"},
+    "master": {"$ref":"#/$defs/unit"},
+    "intensity": {"$ref":"#/$defs/unit"},
+    "profiles": {
+      "type":"object",
+      "properties":{
+        "canonical":{"$ref":"#/$defs/profile"},
+        "living":{"$ref":"#/$defs/profile"},
+        "unbound":{"$ref":"#/$defs/profile"}
+      },
+      "additionalProperties":false
+    },
+    "shelves": {
+      "type":"array","minItems":1,"maxItems":64,
+      "items":{"type":"object","required":["id"],"properties":{"id":{"$ref":"#/$defs/id"},"name":{"$ref":"#/$defs/label"}}}
+    },
+    "modules": {"type":"array","maxItems":256,"items":{"$ref":"#/$defs/module"}},
+    "cables": {
+      "type":"array","maxItems":4096,
+      "items":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"string","pattern":"^[A-Za-z_][A-Za-z0-9_]{0,63}\\.[A-Za-z_][A-Za-z0-9_]{0,63}$"}}
+    },
+    "macros": {
+      "type":"array","maxItems":2048,
+      "items":{"type":"object","required":["id","key"],"properties":{"id":{"$ref":"#/$defs/id"},"key":{"$ref":"#/$defs/id"},"name":{"$ref":"#/$defs/label"}}}
+    }
+  },
+  "if": {"required":["kind"],"properties":{"kind":{"const":"subrack"}}},
+  "then": {
+    "required":["modules","cables"],
+    "properties":{"modules":{"type":"array","minItems":1},"instrument":{"$ref":"#/$defs/instrument"}}
+  },
+  "$defs": {
+    "label":{"type":"string","minLength":1,"maxLength":96,"pattern":"^(?!\\s*$)[^\\u0000-\\u001F\\u007F]+$"},
+    "id":{"type":"string","pattern":"^[A-Za-z_][A-Za-z0-9_]{0,63}$"},
+    "seed":{"type":"integer","minimum":1,"maximum":4294967295},
+    "bpm":{"type":"number","minimum":40,"maximum":200},
+    "swing":{"type":"number","minimum":0,"maximum":0.48},
+    "unit":{"type":"number","minimum":0,"maximum":1},
+    "midi":{"type":"integer","minimum":0,"maximum":127},
+    "pitch":{"type":"number","minimum":0,"maximum":127},
+    "profile":{
+      "type":"object",
+      "properties":{
+        "seed":{"$ref":"#/$defs/seed"},
+        "intensity":{"type":"array","minItems":2,"maxItems":2,"items":{"$ref":"#/$defs/unit"}},
+        "bpm":{"type":"array","minItems":2,"maxItems":2,"items":{"$ref":"#/$defs/bpm"}},
+        "swing":{"type":"array","minItems":2,"maxItems":2,"items":{"$ref":"#/$defs/swing"}}
+      }
+    },
+    "instrument":{
+      "type":"object",
+      "required":["version","id","kind","family","role","tags","range","phrase","level","articulation","description","author"],
+      "properties":{
+        "version":{"const":1},
+        "id":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,95}$"},
+        "kind":{"enum":["instrument","ensemble"]},
+        "family":{"$ref":"#/$defs/label"},
+        "role":{"$ref":"#/$defs/label"},
+        "tags":{"type":"array","maxItems":24,"items":{"type":"string","minLength":1,"maxLength":48}},
+        "range":{"type":"array","minItems":2,"maxItems":2,"items":{"$ref":"#/$defs/midi"}},
+        "phrase":{"$ref":"#/$defs/label"},
+        "level":{"type":"number","minimum":0.01,"maximum":1},
+        "articulation":{"type":"string","minLength":1,"maxLength":256},
+        "description":{"type":"string","minLength":1,"maxLength":512},
+        "author":{"type":"string","minLength":1,"maxLength":160}
+      }
+    },
+    "module":{
+      "type":"object","required":["id","type"],
+      "properties":{
+        "id":{"$ref":"#/$defs/id"},
+        "type":{"enum":["arrange","atten","body","book","borrow","bowed","breath","bridge","cadence","center","chaos","choir","chop","chord","chorus","clock","comb","conductor","crush","cvmix","direct","divide","drive","echo","env","euclid","familiarity","filter","fm","folder","formula","freeze","fuzz","granular","harmony","hat","hold","kick","ladder","leading","lfo","listener","memory","metal","mix","modal","noise","openhat","osc","output","pan","phaser","piano","player","pluck","prob","progress","quant","recall","relation","respond","ring","sampler","selector","seq","shimmer","slow","snare","state","supersaw","switch4","sympathy","table","tape","tapeDeck","tension","tom","transform","tube","turns","variation","vca"]},
+        "name":{"$ref":"#/$defs/label"},
+        "shelf":{"$ref":"#/$defs/id"},
+        "schema":{"const":1},
+        "bypass":{"type":"boolean"},
+        "collapsed":{"type":"boolean"},
+        "params":{"type":"object","additionalProperties":{"type":"number"}},
+        "pcm":{"type":"string","minLength":4,"maxLength":3840000,"contentEncoding":"base64"},
+        "sampleName":{"type":"string","minLength":1,"maxLength":255},
+        "steps":{"type":"array","minItems":16,"maxItems":16,"items":{"anyOf":[{"$ref":"#/$defs/midi"},{"type":"null"}]}},
+        "chance":{"$ref":"#/$defs/row"},
+        "accents":{"$ref":"#/$defs/row"},
+        "scenes":{"type":"array","minItems":1,"maxItems":8,"items":{"$ref":"#/$defs/scene"}},
+        "pages":{"type":"array","minItems":1,"maxItems":32,"items":{"$ref":"#/$defs/page"}},
+        "movements":{"type":"array","minItems":1,"maxItems":24,"items":{"$ref":"#/$defs/movement"}},
+        "rules":{"type":"string","minLength":1,"maxLength":1024},
+        "scale":{"$ref":"#/$defs/scale"},
+        "chords":{"type":"array","minItems":1,"maxItems":64,"items":{"type":"array","minItems":1,"maxItems":6,"items":{"type":"number","minimum":-48,"maximum":48}}},
+        "intervals":{"type":"array","minItems":2,"maxItems":2,"items":{"$ref":"#/$defs/scale"}}
+      },
+      "dependentSchemas":{
+        "sampleName":{"required":["pcm"]},
+        "pcm":{"properties":{"type":{"enum":["sampler","granular"]}}},
+        "steps":{"properties":{"type":{"const":"seq"}}},
+        "chance":{"properties":{"type":{"const":"seq"}}},
+        "accents":{"properties":{"type":{"const":"seq"}}},
+        "scenes":{"properties":{"type":{"const":"arrange"}}}
+      }
+    },
+    "scale":{"type":"array","minItems":1,"maxItems":48,"items":{"type":"number","minimum":0,"exclusiveMaximum":12}},
+    "row":{"type":"array","minItems":16,"maxItems":16,"items":{"$ref":"#/$defs/unit"}},
+    "scene":{
+      "type":"object","required":["bars","level","density","color","transpose","weights"],
+      "properties":{
+        "name":{"$ref":"#/$defs/label"},
+        "bars":{"type":"integer","minimum":1,"maximum":256},
+        "level":{"$ref":"#/$defs/unit"},
+        "density":{"$ref":"#/$defs/unit"},
+        "color":{"$ref":"#/$defs/unit"},
+        "transpose":{"type":"integer","minimum":-24,"maximum":24},
+        "weights":{"type":"array","minItems":1,"maxItems":8,"items":{"type":"number","minimum":0,"maximum":100}}
+      }
+    },
+    "movement":{
+      "type":"object","required":["name","min","max"],
+      "properties":{
+        "name":{"type":"string","minLength":1,"maxLength":64},
+        "min":{"type":"integer","minimum":1,"maximum":4096},
+        "max":{"type":"integer","minimum":1,"maximum":4096},
+        "activity":{"$ref":"#/$defs/unit"},"novelty":{"$ref":"#/$defs/unit"},
+        "tension":{"$ref":"#/$defs/unit"},"color":{"$ref":"#/$defs/unit"},
+        "width":{"$ref":"#/$defs/unit"},"density":{"$ref":"#/$defs/unit"},
+        "recall":{"$ref":"#/$defs/unit"},"resolve":{"$ref":"#/$defs/unit"},
+        "weights":{"type":"array","minItems":1,"maxItems":24,"items":{"type":"number","minimum":0,"maximum":100}}
+      }
+    },
+    "page":{
+      "type":"object","required":["name","steps"],
+      "properties":{
+        "name":{"type":"string","minLength":1,"maxLength":64},
+        "steps":{"type":"array","minItems":1,"maxItems":64,"items":{
+          "type":"array","minItems":2,"maxItems":4,"prefixItems":[
+            {"anyOf":[{"type":"null"},{"$ref":"#/$defs/pitch"},{"type":"array","maxItems":6,"items":{"$ref":"#/$defs/pitch"}}]},
+            {"type":"number","minimum":0.015625,"maximum":64},
+            {"$ref":"#/$defs/unit"},
+            {"type":"number","minimum":0.01,"maximum":1}
+          ]
+        }}
+      }
+    }
+  }
+}

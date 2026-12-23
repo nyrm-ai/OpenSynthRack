@@ -2,6 +2,10 @@
 
 [Open the studio](../PLAY.html) in desktop Chrome. Press Play at a low volume.
 
+## Choose your workspace
+
+**Listen** opens the [album and playlist player](LISTEN.md). Try **Perform** for the live controls, then return to **Build** for the full rack. Switching views keeps playback and edits. Open [Instruments](INSTRUMENTS.md) to try a new voice, or [History](HISTORY.md) to revisit a listening session or stored performance.
+
 ## Three good places to start
 
 1. **Listen** to The Second Lift. Its 18 modules include a weighted six-section arrangement. The slow string layer changes underneath the brighter line. Try the pinned Body and Chamber controls. Raise Intensity to hear the arrangement respond. It keeps playing until you stop it or the browser interrupts audio.
@@ -10,7 +14,7 @@
 
 ## 67 playable lessons
 
-Open **Examples** beside the rack description, or choose **Learn** and browse the examples. They also follow the nine factory projects in the preset list. Search for a module, sound, musical term or code. See the [written guide with a term and module index](EXAMPLES.md).
+Open **Examples** beside the rack description, or choose **Learn** and browse the examples. They also follow the nine factory projects and any local albums in the preset list. Search for a module, sound, musical term or code. See the [written guide with a term and module index](EXAMPLES.md).
 
 | Presets | Try listening for |
 | --- | --- |
@@ -44,6 +48,8 @@ A and B affect only the featured setting. If it had your own value, **My setting
 The [Studio auditions](../auditions/Studio/) are 48 kHz stereo WAVs. These excerpts fade out. The live scores keep playing until you stop them or the browser interrupts audio.
 
 ## Controls and patching
+
+[Find your way around a large rack](PATCHING.md) with the shelf map, wide view and searchable jack menu.
 
 - **Transport** starts at the beginning on Play. Stop fades and rewinds for the next Play. Mute keeps the timeline running. Space toggles playback when the page background has focus. Tempo, swing and master Level are global. Intensity affects modules that respond to it, especially Arrangement's Follow control.
 - **Cables** carry amber audio, blue control voltage (CV), coral gates or violet Music messages. Tap a filled send and a matching hollow input, or drag. A send can feed many destinations. A new source replaces the previous input wire. Tap a connected input first to unplug. Escape cancels a pending cable. Hover a jack for its trace and recent signed peak. Cables cycles between full, dim and hidden drawing. External feedback cycles are rejected. Use internal feedback controls for repeats.

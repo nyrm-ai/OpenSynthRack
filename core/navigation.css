@@ -1,0 +1,68 @@
+/* Build mode. The scroll rail stays beside the rack while the page moves. */
+#workspace:has(#rackNav){padding-bottom:12px}
+#rackNav{position:sticky;bottom:0;z-index:5;background:#182322fa;border:1px solid #415552;border-radius:10px;padding:5px;box-shadow:0 3px 13px #040a0a75}
+#viewport[hidden]+#rackNav,#workspace:has(#viewport[hidden]) #rackNav{display:none}
+.navControls,#pendingPatch{display:flex;align-items:center;gap:5px}
+.navControls button,#pendingPatch button{flex:none;white-space:nowrap;background:#233131}
+#rackNav button:hover{background:#354643}
+#rackNav button[aria-pressed=true]{color:var(--mint);border-color:#6b9689;background:#25433c}
+#rackMap{color:var(--mint)}
+#restoreCable{color:#ffd396}
+.navHint{color:var(--soft);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:6px}
+.navControls #fitRack{margin-left:auto}
+#rackScroll{appearance:none;cursor:ew-resize;flex:1;min-width:28px;background:transparent;border:0;height:27px;border-radius:5px}
+#rackScroll::-webkit-slider-runnable-track{border-radius:4px;background:#0d1617;height:13px}
+#rackScroll::-webkit-slider-thumb{appearance:none;border:1px solid #8cb8aa;background:#648e82;width:var(--size,40px);height:13px;border-radius:4px}
+#rackScroll:hover::-webkit-slider-thumb{background:var(--mint)}
+#pendingPatch{border-bottom:1px solid #394c4c;padding-bottom:5px;margin-bottom:5px}
+#pendingPatch #heldJack{flex:1;text-align:left;text-overflow:ellipsis;overflow:hidden;background:none;border-color:transparent;color:var(--wire);font:13px var(--mono)}
+#heldJack:before{content:"● ";color:var(--wire)}
+#chooseJack{color:var(--wire)}
+#viewport{scrollbar-width:none}
+#viewport.wideRack #board{width:max-content}
+#viewport.wideRack .tray{flex-wrap:nowrap}
+#viewport.wideRack .module{flex:0 0 var(--w);max-width:none}
+#viewport.wideRack .shelfTitle{position:sticky;left:4px;width:var(--rackTitleWidth,360px)}
+.shelfTitle .foldShelf{font-size:18px;background:#1d2b2c;color:var(--mint)}
+.shelfTitle .shelfName{min-width:0}
+.shelfTitle .small{white-space:nowrap;flex:none}
+.shelfTitle .small:hover,.shelfTitle .shelfName:hover{background:#314040}
+#coach:not([hidden]),#trace:not([hidden]){bottom:calc(9px + var(--navH,0px))}
+#coach:not([hidden]){max-height:calc(100dvh - var(--head) - var(--navH,0px) - 18px);overflow:auto}
+.jack{user-select:none;-webkit-touch-callout:none}
+.patching .jack:not(.picked,.teach,.match){opacity:.42}
+.jack.connected.receive.match i{outline:2px dashed var(--wire);outline-offset:6px}
+.pathJack{background:color-mix(in srgb,var(--wire) 18%,transparent)}
+.pathModule{border-color:var(--accent)}
+.module:focus-within .modHead{background:#ffffff06}
+.module:has(.activeStep,.clockface .lit) .modHead:before{background:var(--mint);box-shadow:0 0 8px #86f5c7a1}
+.rackQuery{width:100%;margin:2px 0 9px}
+.rackMap,.patchList{max-height:50dvh;overflow:auto;overscroll-behavior:contain;padding-right:5px}
+.rackMap section,.patchList section{border-top:1px solid var(--border);padding-bottom:12px}
+.rackMap .mapShelf{font-weight:650;color:var(--mint);background:none;border:0;text-align:left;height:auto;min-height:38px;padding:5px 0;width:100%;overflow-wrap:anywhere}
+.rackMap .mapShelf:hover{text-decoration:underline}
+.rackMap .mapShelf small{margin-left:9px}
+.rackTiles,.patchModule{display:flex;align-items:stretch;flex-wrap:wrap;gap:5px}
+.mapTile{padding:6px 8px;border-left:3px solid var(--accent);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;background:#1c2526}
+.mapTile.inView{background:#2c3e3b;border-color:var(--accent)}
+.mapTile:focus-visible,.mapShelf:focus-visible,.patchChoice:focus-visible{outline-offset:-3px}
+.patchModule{align-items:center;padding:7px 0}
+.patchModule+.patchModule{border-top:1px solid #374345}
+.patchName{flex:1 1 140px;overflow-wrap:anywhere}
+.patchChoice,.jackJump{padding:7px 10px;overflow-wrap:anywhere;height:auto;max-width:100%;text-align:left}
+.patchChoice{border-left:3px solid var(--wire);color:var(--wire);font:13px var(--mono)}
+.patchChoice small,.patchName small{display:block;color:var(--soft);margin-top:3px}
+.patchChoice small{color:#f7c588}
+.patchList h3{color:var(--mint);font-size:13px;overflow-wrap:anywhere}
+@media(max-width:720px){
+  #rackNav{padding:4px}
+  .navControls,#pendingPatch{gap:3px}
+  #rackNav .small{padding-inline:7px;font-size:11px;height:34px}
+  #rackNav #heldJack{padding-inline:2px;font-size:11px}
+  .navHint{display:none}
+  .shelfTitle{gap:4px}
+  .shelfTitle .shelfName{flex:1}
+  .patchName{flex-basis:100%}
+  #rackNav:has(#restoreCable:not([hidden])) #fitRack,#rackNav:has(#restoreCable:not([hidden])) #resetRack{display:none}
+  #rackNav #restoreCable{flex-shrink:1;overflow:hidden;text-overflow:ellipsis}
+}

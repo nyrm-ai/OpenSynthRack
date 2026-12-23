@@ -16,9 +16,9 @@ browser(async ({ evaluate: E, click, reload, send, errors }) => {
     throw Error('Timed out: ' + s);
   }
 
-  // 1. Default state: yNN basics stay hidden from preset dropdown (76 options), 82 basics exist.
-  await check('projects.length===76 && Studies.size===67 && Studies.basicsSize===82 && !Studies.showBasics');
-  await check('$("#preset").options.length===76');
+  // 1. The 76 built-in projects and optional albums are listed. Basics start hidden.
+  await check('projects.length===76+albumTracks.size && Studies.size===67 && Studies.basicsSize===82 && !Studies.showBasics');
+  await check('$("#preset").options.length===projects.length');
 
   // 2. Ctrl+Z undo and Ctrl+R redo (must NOT reload page!).
   await E('window.__opensynthrackNoReloadMarker = 42');
@@ -61,14 +61,13 @@ browser(async ({ evaluate: E, click, reload, send, errors }) => {
   await click('[data-group="__basics__"]');
   await check('$$(".studyRow").length === 82');
   await click('#toggleBasicsDropdown');
-  await check('Studies.showBasics && $("#preset").options.length === 76 + 82');
+  await check('Studies.showBasics && $("#preset").options.length === projects.length + 82');
   await click('#toggleBasicsDropdown');
-  // While y31 is the active project, it stays listed as the single current item (76 + 1 = 77);
-  // switching back to preset 0 drops the dropdown back to exactly 76.
-  await check('!Studies.showBasics && $("#preset").options.length === 77');
+  // The active y31 remains listed until switching back to preset 0.
+  await check('!Studies.showBasics && $("#preset").options.length === projects.length + 1');
   await click('#dialog .close');
   await E('switchProject(projects[0], 0)');
-  await check('$("#preset").options.length === 76');
+  await check('$("#preset").options.length === projects.length');
 
   // 6. Deep link #y08 opens Sampler forward/reverse demo directly.
   await E('location.hash="y08"');

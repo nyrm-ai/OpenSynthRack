@@ -129,6 +129,60 @@ const Score=(()=>{
   // Circular stereo capture and bounded note history, kept only in this tab.
   let seconds=60,rate=0,ring,pos=0,filled=0,frame=0,events=[],mark=null,armed=false;
   const branches=[],bookmarks=[];let parent=null,serial=0;
+  let receiptParent=null;
+  function forgetMoment(id){
+    const i=bookmarks.findIndex(x=>x.id===id);
+    if(i>=0)bookmarks.splice(i,1);
+    if(receiptParent?.id===id)receiptParent=null;
+  }
+  function excerpt(){
+    if(!ring||!filled)return null;
+    const size=Math.min(filled,rate*2*8),start=(pos+ring.length-size)%ring.length;
+    const chunks=[ring.subarray(start,start+size)];
+    if(chunks[0].length<size)chunks.push(ring.subarray(0,size-chunks[0].length));
+    return encodeMultiWAV(2,rate,chunks);
+  }
+  function bookmark(name,includeAudio=false){
+    if(!live.running||!live.origin||armed||mark)return false;
+    mark={id:ListeningHistory.uid(),parent:receiptParent?.origin===live.origin?receiptParent.id:null,name:name.trim().slice(0,80)||'Discovery',
+      project:capture(),origin:live.origin,states:live.state(),rate:live.ctx.sampleRate,
+      clip:includeAudio?excerpt():null};
+    live.post({type:'mark'});return true;
+  }
+  async function restoreMoment(x,branch=false){
+    if(live.recording||armed)throw Error('Finish the recording or return first.');
+    if(typeof Deck!=='undefined')Deck.beforeRestore();
+    closeDialog();
+    armed=true;
+    let sent=false;
+    try{
+      if(!live.running)await live.arm();
+      if(!armed)return;
+      const next=Project.normalize(x.project,Library);
+      if(branch)next.name=next.name.slice(0,84)+' · Branch';
+      if((x.engineVersion&&x.engineVersion!==ListeningHistory.engineVersion)||x.rate!==live.ctx.sampleRate||x.origin.layout.count!==live.layout.count){
+        live.stop();setState('Stopped');ListeningHistory.end('switch');
+        switchProject(next,-1,true);
+        notify('Different engine, sample rate or channel count. Press Play to start the saved score from the beginning.');return;
+      }
+      if(!live.running){
+        const muted=live.muted;
+        live.muted=true;
+        try{if(!await live.start(next)||!armed)return}finally{live.muted=muted}
+      }
+      remember(undefined,true);project=next;current=-1;live.states={...x.states};live.origin=x.origin;
+      Tutorials.stop();exitLesson();Studies.reset();refresh();reset();
+      receiptParent={id:x.id,origin:live.origin};
+      if(branch)saveBranch(x.name+' · Branch');
+      ListeningHistory.start({id:x.trackId||project.name,title:project.name,album:x.album,albumId:x.albumId,
+        composer:x.composer,profile:x.profile,trackTags:x.tags,selection:'bookmark',score:project,paused:true});
+      live.sampleCache.clear();live.post({type:'restore',plan:x.origin,muted:live.muted,journal:x.journal,frame:x.frame,bytes:x.bytes});
+      sent=true;showLayout();setState('Returning');
+      notify('Rebuilding the performance. Stop cancels.');return true;
+    }finally{
+      if(!sent)armed=false;
+    }
+  }
   function reset(){
     filled=pos=frame=0;events=[];
   }
@@ -155,13 +209,20 @@ const Score=(()=>{
         b.append(el('small','',Math.floor(time/live.ctx.sampleRate)+' s · '+q.size+' steps'),pageRow(pageData(q),err));
       }
     }else if(msg.marked&&mark){
-      if(msg.invalid)notify('Wait for the rack to settle. If the edit history is full, restart playback.',true);
+      if(msg.invalid||mark.origin!==live.origin)notify('Wait for the rack to settle. If the edit history is full, restart playback.',true);
       else{
         bookmarks.unshift({...mark,frame:msg.frame,journal:msg.journal,bytes:msg.bytes});
+        ListeningHistory.keepMoment(bookmarks[0]);
         if(bookmarks.length>6)bookmarks.pop();notify('Performance bookmarked at '+(msg.frame/live.ctx.sampleRate).toFixed(1)+' s.');
       }
-      mark=null;if(modal.open)open();
-    }else if(msg.restored){armed=false;if(!msg.cancelled)notify('Back at the bookmark. Try a different ending.')}
+      mark=null;if(modal.open&&$(".saveMoment"))open();
+    }else if(msg.restored){
+      armed=false;
+      if(!msg.cancelled){
+        ListeningHistory.pause(false);setState(live.muted?'Muted':'Playing');
+        notify('Back at the bookmark. Try a different ending.');
+      }
+    }
   }
   function saveBranch(name){
     const entry={id:++serial,parent,name:name||project.name,project:capture(),states:live.state()};
@@ -209,17 +270,15 @@ const Score=(()=>{
       render();
       b.append(row(sel,button('Save note history',()=>downloadFile(new Blob([JSON.stringify({rate,events},null,2)],{type:'application/json'}),'recent-notes.json'))),result);
     }
-    b.append(el('h3','','Performance bookmarks'),el('p','','Keep up to six moments in this tab. Returning silently replays the original score and edits at up to four times speed. Long pieces take time. Stop cancels.'),field('Name',name),
+    const clip=el('input');clip.type='checkbox';clip.id='momentExcerpt';
+    const label=el('label','lhSetting');label.append(clip,document.createTextNode('Include the last 8 seconds of captured sound'));
+    b.append(el('h3','','Performance bookmarks'),el('p','','Saved on this device with the score, samples and edits. Return reconstructs events at up to four times speed. Long pieces take time. Stop cancels.'),field('Name',name),label,
       row(button('Bookmark now',()=>{
-        if(!live.running||armed||mark){err.textContent='Start playback and wait for the rack to settle.';return}
-        mark={name:name.value,project:capture(),origin:live.origin,states:live.state()};live.post({type:'mark'});
-      },'primary saveMoment')));
+        if(!bookmark(name.value,clip.checked))err.textContent='Start playback and wait for the rack to settle.';
+      },'primary saveMoment'),button('Saved moments',()=>ListeningHistory.open('moments'),'savedMoments')));
     for(const x of bookmarks)b.append(button('Return · '+x.name,()=>{
       if(live.recording||!live.running||armed){err.textContent='Play first and finish any recording or return.';return}
-      remember(undefined,true);project=structuredClone(x.project);current=-1;live.states={...x.states};live.origin=x.origin;
-      Tutorials.stop();exitLesson();Studies.reset();refresh();closeDialog();reset();armed=true;
-      live.sampleCache.clear();live.post({type:'restore',plan:x.origin,muted:live.muted,journal:x.journal,frame:x.frame,bytes:x.bytes});
-      notify('Rebuilding the performance. Stop cancels.');
+      restoreMoment(x).catch(fail);
     },'small restoreMoment'));
     b.append(el('h3','','Variation tree'),el('p','','Save before experimenting. Recall a parent and save again to start a new branch. Star favorites. Select modules with Sub-rack to borrow only those dials. Save your favorite rack to disk before closing.'),button('Keep branch',()=>{saveBranch(name.value);open()},'primary saveBranch'));
     for(const x of branches)b.append(row(button(x.star?'★':'☆',()=>{x.star=!x.star;open()}),
@@ -227,5 +286,5 @@ const Score=(()=>{
       button('Borrow dials',()=>{if(!selection.size)err.textContent='Use Sub-rack to select modules first.';else recall(x,true)},'small')));
   }
   live.onScore=receive;
-  return {controls,open,reset,cancel(){armed=false},get seeking(){return armed}};
+  return {controls,open,reset,bookmark,forgetMoment,restoreMoment,cancel(){armed=false;mark=null},get seeking(){return armed}};
 })();

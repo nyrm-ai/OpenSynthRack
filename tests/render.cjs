@@ -5,7 +5,9 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const dir=path.join(__dirname,'../auditions/Studio');
 fs.mkdirSync(dir,{recursive:true});
 browser(async({evaluate:E,click,errors,profile,send,reload})=>{
-  const names=await E('projects.filter(p=>!p.study).map(p=>p.name)');
+  // Only public factory projects ship reference WAVs. User albums are tested in the live picker.
+  const names=await E('projects.filter(p=>!p.study&&!albumTracks.has(p)).map(p=>p.name)');
+  assert.equal(names.length,9);
   for(let i=0;i<names.length;i++){
     if(names[i]==='Empty Rack')continue;
     const seconds=i===0?30:names[i]==='The Undertow'?60:15;

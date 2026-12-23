@@ -149,7 +149,7 @@ function advanceLesson(){
   if(!portInfo(s)||!portInfo(d)){exitLesson();return}
   const locate=key=>{
     const node=document.querySelector('[data-port="'+key+'"]');
-    node?.scrollIntoView({block:'center',inline:'center'});
+    RackNav.expand(node);node?.scrollIntoView({block:'center',inline:'center'});
   };
   for(const key of [s,d])document.querySelector('[data-port="'+key+'"]')?.classList.add('teach');
   coach.append(row(el('small','grow','Patch '+(j+1)+' of '+path.length),button('Exit',exitLesson,'small')),

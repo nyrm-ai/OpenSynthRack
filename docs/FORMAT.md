@@ -4,6 +4,8 @@ A project stores the instrument, the notes and the wiring in one UTF-8 `.opensyn
 
 Projects based on a numbered example or single-module basic demo may also have a top-level `study` value such as `"x36"` or `"y01"`. This optional string consists of a lowercase `x` (musical example) or `y` (single-module basic demo) and two digits. It links the project to local explanatory text, a control and a featured cable. Unknown numbers open as ordinary projects. No guide code or external links come from the project file. The graph and all parameters are stored in full, including an A/B change if you save while listening to it.
 
+Read the [procedural music specification and benchmark](PROCEDURAL.md) for schema, runtime dependencies, execution order and reproducibility. See the [album and playlist guide](LISTEN.md) for optional playback profiles, the [instrument guide](INSTRUMENTS.md) for optional bundle metadata and [history](HISTORY.md) for performance receipts.
+
 ## Importing a Stillwell project
 
 OpenSynthRack keeps the version 2 project format. Open accepts older .stillwell.json files and instrument bundles without renaming them. Save writes a fresh copy with the new extension. Browser recovery and saved module settings can only carry over if the same origin still has the old data. Save important projects to files before moving the studio.

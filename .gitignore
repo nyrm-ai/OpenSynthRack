@@ -1,3 +1,12 @@
+# User collections, exported listening records and captured performances
+/Local/
+/Music/
+/Instruments/
+/Playlists/
+*.receipt.json
+*.playlist.json
+opensynthrack-history*.json
+opensynthrack-*.csv
 node_modules/
 dist/
 tests/chrome-*/

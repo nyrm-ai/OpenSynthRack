@@ -245,10 +245,16 @@ class PerformanceEngine {
     this.muted=muted;this.started=true;this.fade=0;this.step=1/(sr*.009);
     this.peak=0;this.watch=null;this.watched=0;
     this.rec=null;
+    this.tail=null;this.overlap=0;this.hold=false;this.ending=0;this.rise=0;
   }
   message(msg){
     const {type,plan,id,key,value,name,data,stems}=msg;
-    if(type==='stop'){this.started=false;this.swap=null}
+    if(type==='stop'){this.started=false;this.swap=null;this.hold=false;this.rise=this.ending=0}
+    if(type==='hold')this.hold=!!value;
+    if(type==='rise'&&this.fade===0)this.rise=1/(this.sr*Math.min(30,Math.max(.009,msg.seconds||0)));
+    if(type==='finish'&&this.started){
+      this.hold=false;this.ending=1/(this.sr*Math.min(30,Math.max(.009,msg.seconds||0)));
+    }
     if(type==='mute')this.muted=!!value;
     if(type==='probe'){this.watch=value;this.watched=0}
     if(type==='recStart'&&Array.isArray(stems)&&stems.length){
@@ -263,7 +269,16 @@ class PerformanceEngine {
     if(type==='load'||type==='wire'){
       const preserve=type==='wire'&&this.started;
       const prior=this.swap?.graph||this.graph;
-      this.swap={graph:new Instrument(this.sr,plan,preserve?prior:null),preserve:preserve&&(!this.swap||this.swap.preserve)};
+      const graph=new Instrument(this.sr,plan,preserve?prior:null);
+      if(type==='load')this.ending=0;
+      if(!preserve&&this.started&&!this.swap&&!this.tail&&msg.mix>0&&!this.rec){
+        // Exactly two graphs, one device clock. Let the old effects ring under the new score.
+        this.tail=this.graph;this.tail.noteSink=null;this.graph=graph;
+        this.overlap=0;this.mixStep=1/(this.sr*Math.min(30,msg.mix));
+      }else{
+        this.swap={graph,preserve:preserve&&(!this.swap||this.swap.preserve)};
+        if(!preserve)this.rise=msg.dip>0?1/(this.sr*Math.min(15,msg.dip)):0;
+      }
       this.started=true;
     }
     if(type==='param')(this.swap?.graph||this.graph).update(id,key,value);
@@ -277,19 +292,23 @@ class PerformanceEngine {
     const count=channels[0].length;
     for(let i=0;i<count;i++){
       if(this.fade===0){
+        if(this.ending){this.started=false;this.ending=0;this.swap=null}
+        if(!this.started||this.swap)this.tail=null;
         if(this.swap){
           if(this.swap.preserve){
             this.swap.graph.frame=this.graph.frame;this.swap.graph.beat=this.graph.beat;
           }
           this.graph=this.swap.graph;this.swap=null;
         }
-        if(!this.started){
+        if(!this.started||this.hold){
           for(let k=0;k<channels.length;k++)channels[k].fill(0,i);
           return;
         }
       }
-      const quiet=this.swap||!this.started||this.muted;
-      this.fade=Math.min(1,Math.max(0,this.fade+(quiet?-this.step:this.step)));
+      const quiet=this.swap||!this.started||this.muted||this.hold||this.ending;
+      const step=this.ending||(this.swap||!quiet?this.rise:0)||this.step;
+      this.fade=Math.min(1,Math.max(0,this.fade+(quiet?-step:step)));
+      if(this.fade===1&&!quiet)this.rise=0;
       const gain=this.fade*this.fade*(3-2*this.fade);
       const g=this.graph;g.tick();
       if(this.watch){
@@ -310,8 +329,20 @@ class PerformanceEngine {
           r.pos=0;
         }
       }
+      let a=gain,b=0;
+      const tail=this.tail;
+      if(tail){
+        tail.tick();
+        this.overlap=Math.min(1,this.overlap+this.mixStep);
+        const angle=this.overlap*Math.PI*.5;
+        // Equal power with bounded headroom even for two correlated full-scale buses.
+        const incoming=Math.sin(angle),outgoing=Math.cos(angle);
+        const level=gain*Math.min(1,1.25/(incoming+outgoing));
+        a=incoming*level;b=outgoing*level;
+        if(this.overlap>=1)this.tail=null;
+      }
       for(let k=0;k<channels.length;k++){
-        const value=(k<g.bus.length?g.bus[k]:0)*gain;
+        const value=(k<g.bus.length?g.bus[k]:0)*a+(tail&&k<tail.bus.length?tail.bus[k]*b:0);
         channels[k][i]=value;
         this.peak=Math.max(this.peak,Math.abs(value));
       }
@@ -322,7 +353,7 @@ class PerformanceEngine {
     for(const n of g.nodes)if(n.c.step>=0)steps[n.m.id]=n.c.step;
     const running=this.started||!!this.fade;
     const report={frame:g.frame,beat:g.beat,steps,running,peak:running?this.peak:0,sr:this.sr,
-      probe:this.watched,muted:this.muted,fault:!!g.fault};
+      probe:this.watched,muted:this.muted,fault:!!g.fault,held:this.hold,mixing:!!this.tail};
     this.peak=0;this.watched=0;return report;
   }
 }
@@ -333,6 +364,8 @@ function registerRack(){
       const {plan,muted}=opts.processorOptions;
       this.capture=!!opts.processorOptions.capture;
       this.engine=new PerformanceEngine(sampleRate,plan,muted);
+      this.revision=opts.processorOptions.revision;
+      if(opts.processorOptions.rise)this.engine.message({type:'rise',seconds:opts.processorOptions.rise});
       // Keep edits at their actual worklet block boundary for deterministic replay.
       this.journal=[];this.bytes=0;this.replay=null;this.offset=0;
       this.recent=new Int16Array(8192);this.used=0;
@@ -350,6 +383,7 @@ function registerRack(){
       if(this.capture)this.engine.graph.noteSink=this.note;
       this.port.onmessage=e=>{
         const msg=e.data;
+        if(msg.type==='load')this.revision=msg.revision;
         if(!this.capture){this.engine.message(msg);return}
         if(msg.type==='mark'){
           this.port.postMessage({marked:true,bytes:this.bytes,frame:this.engine.graph.frame,journal:this.journal,invalid:this.invalid||!!this.engine.swap||!!this.replay});
@@ -375,14 +409,15 @@ function registerRack(){
           const entry=msg.type==='wire'?{...msg,plan:{...msg.plan,p:{...msg.plan.p,modules:msg.plan.p.modules.map(m=>({...m,params:{...m.params}}))}}}:msg;
           this.bytes+=msg.type==='wire'?65536+msg.plan.p.modules.reduce((a,m)=>a+(m.sample?.byteLength||0),0):256;
           if(this.bytes>16777216||this.journal.length>=8192)this.invalid=true;
-          else this.journal.push({at:this.replay?.frame??this.engine.graph.frame,msg:entry});
+          else this.journal.push({at:this.replay?.frame??(this.engine.swap&&!this.engine.swap.preserve?0:this.engine.graph.frame),msg:entry});
           // Edits made while returning take effect at the destination.
           if(this.replay&&!this.invalid)return;
         }
         this.engine.message(msg);
         if(this.engine.swap)this.engine.swap.graph.noteSink=this.note;
+        else if(msg.type==='load')this.engine.graph.noteSink=this.note;
       };
-      this.age=0;this.sleeping=false;
+      this.age=0;this.sleeping=false;this.ticks=0;
     }
     process(_inputs,outputs){
       const channels=outputs[0],len=channels[0].length;
@@ -403,7 +438,8 @@ function registerRack(){
         return true;
       }
       this.engine.process(channels);this.age+=len;
-      if(this.capture&&this.engine.started){
+      if(this.engine.started&&!this.engine.hold)this.ticks+=len;
+      if(this.capture&&this.engine.started&&!(this.engine.hold&&this.engine.fade===0)){
         for(let j=0;j<len;j++){
           this.recent[this.used++]=Math.round(channels[0][j]*32767);
           this.recent[this.used++]=Math.round((channels[1]||channels[0])[j]*32767);
@@ -426,7 +462,11 @@ function registerRack(){
       }
       if(this.age>sampleRate/20){
         const idle=!this.engine.started&&!this.engine.fade;
-        if(!idle||!this.sleeping)this.port.postMessage(this.engine.status());
+        if(!idle||!this.sleeping){
+          const status=this.engine.status();
+          status.revision=this.revision;status.swapping=!!this.engine.swap;status.ticks=this.ticks;
+          this.port.postMessage(status);
+        }
         this.sleeping=idle;this.age=0;
       }
       return true;
@@ -445,7 +485,7 @@ class LiveRack{
     this.workletUrl=options.workletUrl||null;
     this.states={tension:.5,danger:0,health:1,focus:.5};
     this.sampleCache=new Map();this.settings=Speakers.load();this.ctx=null;this.node=null;this.muted=false;
-    this.running=false;this.generation=0;this.testing=null;
+    this.running=false;this.generation=0;this.revision=0;this.testing=null;
   }
   get capacity(){
     const dest=this.externalDestination||this.ctx?.destination;
@@ -477,7 +517,7 @@ class LiveRack{
     dest.channelCountMode='explicit';dest.channelInterpretation='discrete';
     dest.channelCount=this.layout.count;
   }
-  async start(project){
+  async start(project,rise=0){
     const token=++this.generation;
     await this.arm();
     if(token!==this.generation)return false;
@@ -485,10 +525,12 @@ class LiveRack{
     const plan=prepareGraph(project,this.layout,this.sampleCache);
     plan.state={...this.states};
     if(this.onScore)this.origin=structuredClone(plan);
+    const revision=++this.revision;
     if(!this.node){
+      this.ticks=0;
       const node=this.node=new AudioWorkletNode(this.ctx,'opensynthrack-rack-2',{
         numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[this.capacity],
-        channelInterpretation:'discrete',processorOptions:{plan,muted:this.muted,capture:!!this.onScore}});
+        channelInterpretation:'discrete',processorOptions:{plan,muted:this.muted,capture:!!this.onScore,revision,rise}});
       node.port.onmessage=e=>{
         if(this.node!==node)return;
         if(e.data.recent||e.data.marked||e.data.album||e.data.restored){this.onScore?.(e.data);return}
@@ -499,14 +541,20 @@ class LiveRack{
           this._recChunks=null;this._recStems=null;
           return;
         }
-        this.status(e.data);
+        this.ticks=e.data.ticks;this.status(e.data);
       };
       node.onprocessorerror=()=>{this.dispose();this.warning('Audio processor stopped. Press Play to reload.')};
-      node.connect(this.externalDestination||this.ctx.destination);
-    }else this.post({type:'load',plan});
+      const destination=this.externalDestination||this.ctx.destination;
+      if(this.listenLevel!==undefined){
+        this.monitor=this.ctx.createGain();
+        this.monitor.channelInterpretation='discrete';
+        this.monitor.gain.value=this.listenLevel;
+        node.connect(this.monitor);this.monitor.connect(destination);
+      }else node.connect(destination);
+    }else this.post({type:'load',plan,revision,dip:rise});
     this.running=true;return true;
   }
-  post(message){this.node?.port.postMessage(message)}
+  post(message){this.node?.port.postMessage(message);this.onHistoryMessage?.(message)}
   stop(){this.stopTest();this.generation++;this.running=false;this.post({type:'stop'})}
   mute(value){if(value)this.stopTest();this.muted=!!value;this.post({type:'mute',value:this.muted})}
   probe(port){this.post({type:'probe',value:port?port.split('.'):null})}
@@ -524,13 +572,14 @@ class LiveRack{
     return {...this.states};
   }
   getState(name){return this.states[name]??0}
-  set(project,restart=false){
+  set(project,restart=false,transition={}){
     if(!this.running)return;
     if(restart)this.sampleCache.clear();
     const plan=prepareGraph(project,this.layout,this.sampleCache);
     plan.state={...this.states};
     if(restart&&this.onScore)this.origin=structuredClone(plan);
-    this.post({type:restart?'load':'wire',plan});
+    if(restart)this.revision++;
+    this.post({type:restart?'load':'wire',plan,revision:this.revision,mix:transition.mix,dip:transition.dip});
   }
   configure(settings,project){
     this.stopTest();this.settings=settings;
@@ -595,6 +644,7 @@ class LiveRack{
   get recording(){return !!this._recStems}
   dispose(){
     this.sampleCache.clear();this.stopTest();this.node?.disconnect();this.node=null;
+    this.monitor?.disconnect();this.monitor=null;
     if(!this.externalContext&&this.ctx&&this.ctx.state!=='closed')this.ctx.close();
     this.ctx=null;
   }

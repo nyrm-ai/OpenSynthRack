@@ -2,6 +2,7 @@
 from http.client import HTTPConnection
 from pathlib import Path
 import subprocess
+import json
 import re
 import sys
 from urllib.parse import urlsplit
@@ -32,6 +33,10 @@ with subprocess.Popen([sys.executable, str(script), "--port", "0"],
         for private in ["/.git/config", "/README.md", "/serve.py", "/../PLAY.html"]:
             request(private, 404)
         request("/", 403, {"Host": "example.invalid"})
+        request("/_music", 403)
+        request("/_music", 403, {"Host": "example.invalid", "X-OpenSynthRack": "library"})
+        folders = json.loads(request("/_music", headers={"X-OpenSynthRack": "library"}))
+        assert all("../" not in item["path"] and not item["path"].endswith(".js") for item in folders)
         print("Local studio and", len(assets), "assets passed")
     finally:
         server.terminate()

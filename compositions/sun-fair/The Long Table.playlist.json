@@ -1,0 +1,26 @@
+{
+  "name": "The Long Table",
+  "format": 1,
+  "tracks": [
+    "music/sun-fair/they-rolled-the-sun-in-on-a-cart",
+    "music/sun-fair/the-beekeeper-s-carillon",
+    "music/sun-fair/the-clockmaker-s-orange-tree",
+    "music/sun-fair/disco-is-a-form-of-sunlight",
+    "music/sun-fair/where-the-pear-trees-used-to-be",
+    "music/sun-fair/the-undertaker-takes-the-day-off",
+    "music/sun-fair/the-saint-of-stolen-electricity",
+    "music/sun-fair/everyone-who-made-it-home"
+  ],
+  "settings": {
+    "order": "sequence",
+    "repeat": "off",
+    "transition": "artist",
+    "total": 3600,
+    "min": 450,
+    "max": 450,
+    "bars": 4,
+    "fade": 7,
+    "artistDuration": true,
+    "profile": "living"
+  }
+}

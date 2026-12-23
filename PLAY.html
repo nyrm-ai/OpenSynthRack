@@ -6,15 +6,19 @@
   <title>OpenSynthRack · Modular Studio</title>
   <meta name="theme-color" content="#111619"><link rel="icon" href="data:,">
   <link rel="stylesheet" href="core/studio.css">
+  <link rel="stylesheet" href="core/navigation.css">
+  <link rel="stylesheet" href="core/instruments.css">
+  <link rel="stylesheet" href="core/history.css">
+  <link rel="stylesheet" href="core/listen.css">
 </head>
-<body>
+<body data-view="build">
 <header>
  <div class="mainline">
   <div class="brand">
    <svg width="42" height="38" viewBox="0 0 48 44" fill="none" aria-hidden="true">
     <path d="M1 22 Q7 22 10 11 T19 22 T28 22 T37 22 Q40 30 47 22 M1 22 Q7 22 10 33 T19 22 T28 22 T37 22 Q40 14 47 22" stroke="currentColor" stroke-width="2.8"/>
    </svg>
-   <strong>OpenSynthRack</strong><span>0.4</span>
+   <strong>OpenSynthRack</strong><span>0.5</span>
   </div>
   <div class="projectPicker">
    <button id="prev" aria-label="Previous preset">‹</button>
@@ -22,7 +26,7 @@
    <button id="next" aria-label="Next preset">›</button>
   </div>
   <div class="transport">
-   <button id="play" class="primary">▶ &nbsp;Play</button><button id="stop">■ &nbsp;Stop</button>
+   <button id="play" aria-label="Play" class="primary">▶ &nbsp;Play</button><button id="pause" disabled>Pause</button><button id="stop" aria-label="Stop">■ &nbsp;Stop</button>
    <button id="mute" aria-pressed="false">Mute</button>
    <button id="rec" aria-pressed="false" title="Record live performance to multi-track WAV for Audacity">● &nbsp;Rec</button>
   </div>
@@ -41,6 +45,39 @@
   <button id="speakers">Stereo</button>
  </div>
 </header>
+<nav id="views" aria-label="Workspace">
+ <button data-view="listen">Listen</button><button data-view="perform">Perform</button><button data-view="build" aria-pressed="true">Build</button>
+ <span class="push"></span>
+ <label id="monitor" class="inlineKnob" title="Listening level only. Double-click to reset.">Volume <input type="range" min="0" max="100" value="100" id="listenLevel"><output>100%</output></label>
+ <button id="instrumentShelf">Instruments</button><button id="historyBtn">History</button>
+</nav>
+<section id="lounge" aria-label="Music library">
+ <div class="listening">
+  <div id="art"></div>
+  <div class="playing">
+   <small id="lpAlbum"></small><h1 id="lpTitle"></h1>
+   <p id="lpNotes"></p>
+   <div class="line"><button id="lpPause" class="primary">Play</button><button id="lpBack">Previous</button><button id="lpNext">Skip</button><button id="lpFavorite">♡ Favorite</button><button id="lpCatch">Catch…</button></div>
+   <progress id="lpProgress" max="1" value="0" aria-label="Track progress"></progress>
+   <small id="lpTime"></small>
+  </div>
+ </div>
+ <div class="musicGrid">
+  <section class="browse">
+   <div class="line"><h2 class="push">Collection</h2><button id="folders">Folders…</button></div>
+   <div class="line"><input id="findMusic" class="grow" type="search" placeholder="Search songs, composers, tags…" aria-label="Find music"><select id="collectionFilter" aria-label="Collection"></select></div>
+   <div class="line"><button id="playFolder">Play selection</button><button id="queueFolder">+ Add selection</button><small id="matches"></small></div>
+   <div id="songs"></div>
+  </section>
+  <section class="queue">
+   <div class="line"><h2 class="push">Up next</h2><button id="savedQueues">Playlists…</button></div>
+   <p id="queueInfo"></p>
+   <div class="line"><button class="primary" id="beginQueue">Play queue</button><button id="configureQueue">Timing &amp; order</button><button id="clearQueue">Clear</button></div>
+   <div id="queueList"></div>
+   <p id="listenNote" role="status"></p>
+  </section>
+ </div>
+</section>
 <main>
  <aside id="library">
   <div class="libtitle"><strong>Module library</strong><span id="total"></span><button id="dismiss" aria-label="Close library">×</button></div>
@@ -64,7 +101,9 @@
    <button id="addShelf">+ Shelf</button>
   </div>
   <div id="notice" role="status">Choose Play to hear the patch. Open Learn for a guided build.</div>
+  <div id="performIntro"></div>
   <div id="macros"></div>
+  <div id="performKeys"></div>
   <div id="viewport">
    <div id="board">
     <div id="shelves"></div>
@@ -90,5 +129,11 @@
 <script src="core/studies/chain.js"></script><script src="core/studies/space.js"></script>
 <script src="core/studies/v3.js"></script><script src="core/studies/basics.js"></script><script src="core/studies/lessons.js"></script>
 <script src="core/score.js"></script>
+<script src="core/navigation.js"></script>
+<script src="core/instrument-bank.js"></script><script src="core/instruments.js"></script>
+<script src="core/history.js"></script>
+<script src="core/collection.js"></script><script src="core/library.js"></script>
+<script src="core/session.js"></script><script src="core/listen.js"></script>
+<script src="core/sun-fair.js"></script>
 <script src="core/start.js"></script>
 </body></html>

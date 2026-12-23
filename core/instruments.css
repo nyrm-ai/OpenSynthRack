@@ -1,0 +1,74 @@
+dialog.wide.instrumentDialog{width:min(970px,96vw);padding:0;overflow:hidden}
+.instrumentDialog #dialogBody{display:flex;flex-direction:column;height:min(785px,90dvh)}
+.instrumentDialog h2{margin:0;padding:16px 48px 16px 20px;border-bottom:1px solid #3b4f4f}
+.iwStage{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:0;flex:1}
+.iwBrowse,.iwDetail{min-height:0;min-width:0;padding:18px}
+.iwBrowse{display:flex;flex-direction:column;gap:9px;background:#172022;border-right:1px solid #3b4f4f}
+.iwBrowse input,.iwBrowse select,.iwBrowse .line{flex-shrink:0;width:100%;font-size:13px}
+.iwBrowse .line{margin:0}
+.iwBrowse .line button{flex:1;padding:0 5px}
+.iwReport:empty{display:none}
+.iwList{min-height:0;flex:1;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.iwList .iwItem{display:block;width:100%;height:auto;margin-bottom:4px;text-align:left;background:transparent;border:1px solid transparent;padding:9px}
+.iwList .iwItem:hover{background:#283435}
+.iwItem strong,.iwItem small{display:block;overflow-wrap:anywhere}
+.iwItem small{margin-top:3px;font-size:11px}
+.iwItem strong{font-size:14px;font-weight:600}
+.iwList .iwItem[aria-pressed=true]{color:var(--mint);background:#244038;border-color:#427360}
+.iwItem[aria-pressed=true] small{color:#bddad0}
+.iwDetail{padding:20px 26px 26px;overflow:auto;overscroll-behavior:contain;scrollbar-color:#47605b transparent}
+.iwDetail h3{margin:4px 0;font-size:23px;line-height:1.15;overflow-wrap:anywhere}
+.iwDetail p{overflow-wrap:anywhere}
+.iwCategory,.iwIndicator{color:#a5c8c2;font:12px var(--mono)}
+.iwCategory{color:#efcc8a;text-transform:uppercase;letter-spacing:.08em}
+.iwDetail .line{margin:10px 0}
+.iwDetail button[aria-pressed=true]{border-color:var(--mint);background:var(--mint);color:#182823}
+.iwDetail #iwPlay[aria-pressed=true]{border-color:#f2c986;background:#f2c986;color:#2a241d}
+.iwChoices .field,.iwSave .field{flex:1;margin:0;min-width:0}
+.iwChoices select,.iwMutations select{padding:0 5px}
+.iwControls{background:#172021;border:1px solid #364a49;padding:10px 14px;border-radius:10px}
+.iwControl{display:grid;grid-template-columns:minmax(68px,1fr) minmax(72px,1.55fr) 61px 60px 20px;align-items:center;gap:8px;min-height:39px}
+.iwControl span{overflow-wrap:anywhere;font-size:13px}
+.iwControl output{color:var(--mint);text-align:right;font:12px var(--mono)}
+.iwControl .iwLock{padding:0 4px;font-size:11px}
+.iwControl .icon{width:20px}
+.iwControl input,.iwControl select{width:100%}
+.iwControl select{height:28px;font-size:12px}
+.iwMutations{align-items:flex-end}
+.iwMutations .field{margin:0}
+.iwMutations input{width:107px}
+.iwMutations .small{height:34px}
+.iwDetail summary{cursor:pointer;color:#b7cec8;font-weight:600;font-size:13px;padding:7px 0}
+.iwDetail summary:hover{color:var(--mint)}
+.iwDetail .iwStatus{color:var(--mint)}
+.iwPins select{flex:1}
+.iwSave{margin-top:15px;border-top:1px solid #394b49}
+.iwSave summary{padding-top:13px}
+@media(max-width:760px){
+ .iwStage{display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain}
+ .iwBrowse,.iwDetail{overflow:visible;flex-shrink:0;min-height:auto;padding:13px}
+ .iwBrowse{display:grid;grid-template-columns:1.3fr 1fr;border:0}
+ .iwBrowse .iwList{display:flex;gap:5px;grid-column:1/-1}
+ .iwItem{flex:0 0 145px}
+ .iwBrowse .iwReport,.iwBrowse .line{grid-column:1/-1}
+ .iwControls{padding:6px 9px}
+ .iwControl{grid-template-columns:minmax(60px,1fr) minmax(78px,1.6fr) 56px 20px;gap:6px}
+ .iwControl output{display:none}
+ .iwControl span{font-size:12px}
+ .iwDetail .iwIndicator{display:none}
+ .iwDetail .iwCategory{font-size:10px}
+ .iwChoices select{font-size:12px}
+ .iwDetail .iwSave .line{display:grid;grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:420px){
+ .iwControl{grid-template-columns:minmax(55px,1fr) minmax(64px,1fr) 42px 15px}
+ .iwControl .iwLock{font-size:10px;padding:0}
+ .iwDetail .small{padding:0 6px}
+ .iwChoices{font-size:12px}
+}
+
+.iwDetail .iwRecall{font-size:13px}
+.iwRecall select{flex:1}
+@media(min-width:761px) and (min-height:540px){
+ .iwDetail .iwActions{position:sticky;bottom:-27px;margin:0 -26px;padding:12px 26px;background:#202a2b;border-top:1px solid #394b49}
+}

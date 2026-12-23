@@ -54,7 +54,7 @@ const Studies=(()=>{
   function options(sel){
     let last,group;
     projects.forEach((p,j)=>{
-      const name=byCode.get(p.study)?.topic||'Factory';
+      const name=byCode.get(p.study)?.topic||albumTracks.get(p)?.title||'Factory';
       if(name!==last){group=el('optgroup');group.label=name;sel.append(group);last=name}
       group.append(new Option(p.name,j));
     });
@@ -131,7 +131,7 @@ const Studies=(()=>{
       trace=s.wire;
       const endpoints=[src,dst].map(key=>document.querySelector('[data-port="'+key+'"]'));
       endpoints.forEach(n=>n?.classList.add('traced'));
-      const jump=i=>endpoints[i]?.scrollIntoView({block:'center',inline:'center'});
+      const jump=i=>{RackNav.expand(endpoints[i]);endpoints[i]?.scrollIntoView({block:'center',inline:'center'})};
       coach.append(row(el('small','grow','Follow the cable'),done),el('strong','',portText(src)+' → '+portText(dst)),el('p','',comment),
         row(button('Send',()=>jump(0)),button('Input',()=>jump(1)),back));
       coach.hidden=false;jump(0);queueWires();
@@ -143,7 +143,7 @@ const Studies=(()=>{
       target.classList.add('studyControl');
       coach.append(row(el('small','grow','Find the control'),done),el('strong','',controlLabel(s)),
         el('p','',target===card?'Expand this module with + to reach the control.':s.trial[3]),row(back));
-      coach.hidden=false;target.scrollIntoView({block:'center',inline:'center'});
+      coach.hidden=false;RackNav.expand(target);target.scrollIntoView({block:'center',inline:'center'});
     }
   }
   function targetInfo(s){

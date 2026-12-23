@@ -38,16 +38,20 @@ browser(async({evaluate:E,click,errors,send,resize,reload,profile})=>{
     await send('DOM.setFileInputFiles',{nodeId,files:[file]});
   }
   try{
-    await until('projects.length===76 && Studies.size===67');
+    await until('projects.length===76+albumTracks.size && Studies.size===67');
+    await check('$("#preset").firstElementChild.label==="Factory" && $("#preset").firstElementChild.children.length===9');
+    assert.deepEqual(await E('Array.from($("#preset").options).slice(9,9+albumTracks.size).map(o=>[o.parentElement.label,o.text])'),
+      await E('Array.from(albumTracks,([p,album])=>[album.title,p.name])'));
     results.browser=await E('[location.href,navigator.onLine,navigator.userAgent]');
     await check('location.protocol==="file:"&&!navigator.onLine&&Object.keys(Library).length===82');
     await click('#play');await until('lastStatus?.peak>.01&&lastStatus.frame>12000');
     results.presets={};
-    const factoryCount = await E('projects.filter(p=>!p.study).length');
-    for(let j=0;j<factoryCount;j++){
+    const presetCount = await E('projects.filter(p=>!p.study).length');
+    for(let j=0;j<presetCount;j++){
       if(j){await choose(j);await sleep(320)}
       await until('lastStatus.running&&!lastStatus.fault');
       const name=await E('project.name');
+      await check('current==='+j+' && project.name===projects[current].name');
       if(name!=='Empty Rack')await until('lastStatus.peak>.00001');else await until('lastStatus.peak===0');
       results.presets[name]=await E('lastStatus.peak');
     }

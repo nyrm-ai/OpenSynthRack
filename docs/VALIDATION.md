@@ -1,5 +1,15 @@
 # OpenSynthRack validation
 
+## OpenSynthRack 0.5.0
+
+Run `node tools/test.cjs --full` and `python3 tests/launcher.py` with the source distribution. Each browser test launches a muted Chrome with a fresh offline profile. The optional Python launcher test runs on loopback.
+
+- **Collection and playback.** The collection suite checks natural order, invalid files, seeded profiles, shuffled passes, pause, a bounded two-graph crossfade, single-graph transitions and end fades. The Listen browser test imports an album into IndexedDB, reloads it, changes modes, pauses, checks the actual worklet overlap, lets the timer end the set and confirms edits prevent replacement.
+- **History and receipts.** Browser tests check time exclusions, preferences, JSON and CSV exports, opt-out, deletion and parent links after a new page load. A separate x67 smoke check exercised a saved performance with musical memory and an external input. Browser data may be evicted. Export important material.
+- **Instruments and wiring.** Twenty instrument and ensemble definitions are round-tripped and auditioned. Additional browser tests cover locks, variants, insertion, control recall and long-distance patching, including narrow layouts. The [format audit](PROCEDURAL.md) documents the measured scope of the comparison between Node and Chrome.
+
+A shortened session tests the scheduler. These checks do not certify an uninterrupted hour on every machine, precise timing in a suspended tab or mobile hardware performance.
+
 ## OpenSynthRack 0.4.0
 
 Run `node tools/test.cjs --full` from the repository root for the Node and Chrome suites. Run `python3 tests/launcher.py` separately to verify the optional local server. See [Contributing](../CONTRIBUTING.md) for prerequisites and shorter test groups.

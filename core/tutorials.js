@@ -643,7 +643,10 @@ const Tutorials = (() => {
       const src = active.aliases[step.from[0]] + '.' + step.from[1];
       const dst = active.aliases[step.to[0]] + '.' + step.to[1];
       for (const k of [src, dst]) document.querySelector('[data-port="' + k + '"]')?.classList.add('teach');
-      const locate = k => document.querySelector('[data-port="' + k + '"]')?.scrollIntoView({ block: 'center', inline: 'center' });
+      const locate = k => {
+        const jack=document.querySelector('[data-port="' + k + '"]');
+        RackNav.expand(jack);jack?.scrollIntoView({ block: 'center', inline: 'center' });
+      };
       actions.push(
         button('Find send', () => locate(src), 'small'),
         button('Find input', () => locate(dst), 'small'),

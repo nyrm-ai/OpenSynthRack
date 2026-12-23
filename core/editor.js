@@ -42,23 +42,41 @@ const colors={Composition:'#c3a4ff','Sources':'#a2e7cd','Drums':'#ffac86','Modul
 const globals={bpm:['Tempo',40,200,1,90,'bpm'],swing:['Swing',0,.48,.01,0,'%'],
   intensity:['Intensity',0,1,.01,.5,'%'],master:['Level',0,1,.01,.55,'%']};
 let projects=[],current=-1,project,focusShelf,dirty=false,zoom=1,grouping=false,selection=new Set(),watch=null;
+// Optional local scripts register before boot. Keep album metadata out of saved scores.
+const albumTracks=new Map();
+function addLocalAlbum(title,scores,album={}){
+  const tracks=scores.map(score=>Project.normalize(score,Library));
+  tracks.forEach((track,i)=>{
+    const info=album.tracks?.[i]||{};
+    albumTracks.set(track,{title,number:String(i+1).padStart(2,'0'),id:info.id,
+      info:{...info,art:album.cover,liner:album.description,credits:album.credits}});
+  });
+}
 let beatLED=-1;
 let undoStack=[],redoStack=[],controls=new Map(),lastStatus,scopeCache=new Map();
 let activePort=null,hoverPort=null,pointerLine=null,wireMode=0,wireFrame;
-const live=new LiveRack(statusReport,text=>{setState('Stopped');notify(text,true)});
+const live=new LiveRack(statusReport,text=>{Deck.stop('interrupted');setState('Stopped');notify(text,true)});
 const getModule=id=>project.modules.find(m=>m.id===id);
 const getShelf=id=>project.shelves.find(s=>s.id===id);
+function updatePauseButton(){
+  const button=$('#pause');
+  button.textContent=Deck.paused?'Resume':'Pause';
+  button.disabled=!live.running||live.recording||Deck.ending||Score.seeking;
+  $('#play').classList.toggle('lit',live.running&&!Deck.paused);
+}
+document.addEventListener('osr-transport',updatePauseButton);
 function setState(text){
   $('#state').textContent=text;$('.status').classList.toggle('on',live.running);
-  $('#play').classList.toggle('lit',live.running);
+  updatePauseButton();
   $('#mute').textContent=live.muted?'Unmute':'Mute';
   $('#mute').setAttribute('aria-pressed',live.muted);
   if(!live.running){beatLED=-1;$$('.clockface .lit').forEach(b=>b.classList.remove('lit'));$('#bar').textContent='';$('.meter span').style.width='0%';$$('.activeStep').forEach(x=>x.classList.remove('activeStep'));scopeCache.clear()}
 }
 function statusReport(s){
   lastStatus=s;
+  Deck.status(s);
   if(!live.running)return;
-  if(s.fault){live.stop();setState('Stopped');notify('A signal went out of range. Check the current patch.',true);return}
+  if(s.fault){live.stop();Deck.stop('fault');setState('Stopped');notify('A signal went out of range. Check the current patch.',true);return}
   $('#bar').textContent='Bar '+(1+Math.floor(s.beat/4));
   if(Math.floor(s.beat)!==beatLED){
     beatLED=Math.floor(s.beat);
@@ -86,6 +104,7 @@ function capture(){
   }),cables:project.cables.map(c=>c.slice()),macros:project.macros.map(a=>({...a}))};
 }
 function mark(){
+  RackNav.discardUndo();
   if(!dirty){dirty=true;projectHeader()}
   $('#undo').disabled=!undoStack.length;$('#redo').disabled=!redoStack.length;
   scheduleRecovery();
@@ -121,20 +140,24 @@ function rewind(from,to){
   if(from===undoStack&&typeof Tutorials!=='undefined')Tutorials.signal('undo');
 }
 function projectHeader(){
-  const study=Studies.get();
-  $('#projectTag').textContent=(study?study.topic:current>=0?'Preset '+String(current+1).padStart(2,'0'):'Project')+(dirty?' · Edited':'');
+  const study=Studies.get(),album=albumTracks.get(projects[current]);
+  const preset=current>=0?'Preset '+String(current+1).padStart(2,'0'):'Project';
+  const label=album?album.number+' · '+album.title:study?.topic||preset;
+  $('#projectTag').textContent=label+(dirty?' · Edited':'');
   $('#description').textContent=project.description||'An open rack. Choose a module from the library to start patching.';
   const sel=$('#preset');sel.replaceChildren();
   const basicListed=current<0&&study?.kind==='basic'&&Studies.showBasics;
   if(current<0&&!basicListed)sel.add(new Option(project.name,'-1'));
   Studies.options(sel);sel.value=basicListed?study.code:String(current);
 }
-function switchProject(data,index=-1,changed=false){
+function switchProject(data,index=-1,changed=false,request=null){
+  RackNav.reset();
   const next=Project.normalize(data,Library);Score.reset();Score.cancel();
   if(typeof Tutorials!=='undefined'&&Tutorials.active)Tutorials.stop();
   exitLesson();Studies.reset();grouping=false;selection.clear();current=index;project=next;
   dirty=changed;undoStack=[];redoStack=[];focusShelf=project.shelves[0].id;
-  if(live.running)live.set(project,true);
+  const transition=Deck.switching(request);
+  if(live.running)live.set(project,true,transition);
   $('#viewport').scrollLeft=0;refresh();notify();window.scrollTo(0,0);
 }
 function choose(index){
@@ -313,19 +336,18 @@ function portInfo(key){
 function portText(key){
   const p=portInfo(key);return p?p.m.name+' · '+p.pin:'';
 }
-function unplugOrSelect(key){
+function unplugOrSelect(key,shift=false){
   const a=portInfo(activePort),b=portInfo(key);
   if(activePort===key){clearCable();return}
   if(a&&a.out!==b.out){
     const from=a.out?activePort:key,to=a.out?key:activePort;
-    clearCable();wire(from,to);return;
+    RackNav.connect(from,to,shift);return;
   }
   if(!a&&!b.out&&project.cables.some(pair=>pair[1]===key)){
-    clearCable();wire(null,key);return
+    RackNav.connect(null,key);return
   }
   activePort=key;
-  notify(portText(key)+' selected. Choose a matching '+b.type+(b.out?' input.':' output.'));
-  drawWires();
+  RackNav.hold(b.out&&shift);
 }
 function wire(src,dst){
   const other=project.cables.filter(c=>c[1]!==dst);
@@ -335,19 +357,23 @@ function wire(src,dst){
     remember();project.cables=other;liveUpdate();drawWires();
     notify(src?portText(src)+' → '+portText(dst):'Unplugged '+portText(dst)+'. Undo restores it.');
     Studies.applyChange();advanceLesson();if(typeof Tutorials!=='undefined')Tutorials.sync();
+    return true;
   }catch(e){fail(e)}
 }
 function clearCable(){
+  RackNav.clear();
   Studies.clearFocus();
   activePort=hoverPort=pointerLine=watch=null;
   $('#trace').hidden=true;live.probe(null);notify();queueWires();
 }
 function jack(m,pin,type,out){
   const key=m.id+'.'+pin;
-  const b=button('',e=>{if(e.detail===0)unplugOrSelect(key)},'jack '+type+(out?' send':' receive'));
+  const b=button('',e=>{if(e.detail===0)unplugOrSelect(key,e.shiftKey)},'jack '+type+(out?' send':' receive'));
   b.dataset.port=key;
   b.title=m.name+' · '+pin+' ('+type+(out?' output':' input')+')';
   b.setAttribute('aria-label',b.title);
+  b.title+=' · Right-click or hold for connections';
+  b.setAttribute('aria-haspopup','dialog');
   b.append(el('span','',pin.replace(/CV$/,'').replace('position','pos').replace('transpose','shift')),el('i'));
   b.onpointerenter=e=>{
     if(e.pointerType==='touch')return;
@@ -356,35 +382,46 @@ function jack(m,pin,type,out){
     queueWires();
   };
   b.onpointerleave=()=>{hoverPort=watch=null;$('#trace').hidden=true;live.probe(null);queueWires()};
-  let start;
-  b.onpointerdown=e=>{if(e.button===0){b.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY]}};
+  let start,timer;
+  function menu(){
+    clearTimeout(timer);start=null;
+    if(b.isConnected&&!modal.open)RackNav.menu(key);
+  }
+  b.oncontextmenu=e=>{e.preventDefault();if(!pointerLine)menu()};
+  b.addEventListener('touchend',e=>{if(modal.open&&e.cancelable)e.preventDefault()},{passive:false});
+  b.onpointerdown=e=>{
+    if(e.button!==0||!e.isPrimary)return;
+    b.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY];
+    if(e.pointerType==='touch')timer=setTimeout(menu,550);
+  };
   b.onpointermove=e=>{
-    if(!start||!b.hasPointerCapture(e.pointerId))return;
+    if(!start||!b.hasPointerCapture(e.pointerId)||!e.isPrimary)return;
     if(!pointerLine&&Math.hypot(e.clientX-start[0],e.clientY-start[1])<6)return;
-    activePort=key;pointerLine={x:e.clientX,y:e.clientY};queueWires();
+    clearTimeout(timer);activePort=key;pointerLine={x:e.clientX,y:e.clientY};queueWires();
   };
   b.onpointerup=e=>{
-    if(!start)return;start=null;
-    if(!pointerLine){unplugOrSelect(key);return}
+    if(!start||!e.isPrimary)return;start=null;clearTimeout(timer);
+    if(!pointerLine){unplugOrSelect(key,e.shiftKey);return}
     const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-port]');
     pointerLine=null;
-    if(target&&target!==b)unplugOrSelect(target.dataset.port);
+    if(target&&target!==b)unplugOrSelect(target.dataset.port,e.shiftKey);
     else clearCable();
   };
-  b.onpointercancel=()=>{start=null;clearCable()};
+  b.onpointercancel=b.onlostpointercapture=()=>{if(start){clearTimeout(timer);start=null;clearCable()}};
   return b;
 }
 function queueWires(){
   if(!wireFrame)wireFrame=requestAnimationFrame(()=>{wireFrame=0;drawWires()});
 }
 function drawWires(){
+  RackNav.show();
   const svg=$('#wires'),base=$('#board').getBoundingClientRect(),pos=new Map();
   if(!base.width||!base.height)return;
   svg.setAttribute('viewBox','0 0 '+base.width+' '+base.height);
   const focus=activePort||hoverPort,selected=portInfo(activePort),plugged=new Set(project.cables.flat());
   for(const b of $$('.jack')){
     const k=b.dataset.port,box=b.lastChild.getBoundingClientRect(),panel=b.closest('.module').getBoundingClientRect();
-    pos.set(k,{x:box.left+box.width/2-base.left,y:box.top+box.height/2-base.top,
+    if(box.width)pos.set(k,{x:box.left+box.width/2-base.left,y:box.top+box.height/2-base.top,
       l:panel.left-base.left-4,r:panel.right-base.left+4,b:panel.bottom-base.top});
     const other=portInfo(k);
     b.classList.toggle('connected',plugged.has(k));
@@ -392,7 +429,7 @@ function drawWires(){
     b.classList.toggle('match',!!selected&&other.type===selected.type&&other.out!==selected.out);
   }
   const cold=[],hot=[];
-  function path(a,b,type,active,hand=false){
+  function path(a,b,type,active,hand=false,index=-1){
     if(!a||!b||!active&&wireMode===2)return;
     if(a.y>b.y&&!hand)[a,b]=[b,a];
     const {x,y}=a,u=b.x,v=b.y,sag=Math.min(47,24+Math.abs(u-x)*.052)*zoom;
@@ -403,9 +440,13 @@ function drawWires(){
       d='M'+x+' '+y+' C'+x+' '+(a.b+21*zoom)+' '+side+' '+(a.b+15*zoom)+' '+side+' '+(a.b+34*zoom)+
         ' L'+side+' '+(b.b-12*zoom)+' C'+side+' '+(b.b+25*zoom)+' '+u+' '+(v+32*zoom)+' '+u+' '+v;
     }
-    (active?hot:cold).push('<g class="'+type+'" opacity="'+(active?1:focus||Studies.tracing ? .07 : wireMode===1 ? .17 : .64)+'"><path class="cordShade" d="'+d+'"/><path stroke-width="'+(active?3.3:2.5)+'" d="'+d+'"/></g>');
+    (active?hot:cold).push('<g data-cable="'+index+'" class="'+type+'" opacity="'+(active?1:focus||Studies.tracing||traced.size ? .07 : wireMode===1 ? .17 : .64)+'"><path class="cordShade" d="'+d+'"/><path stroke-width="'+(active?3.3:2.5)+'" d="'+d+'"/></g>');
   }
-  for(const [src,dst] of project.cables)path(pos.get(src),pos.get(dst),portInfo(src).type,Studies.tracing?Studies.highlight([src,dst]):focus===src||focus===dst);
+  const traced=new Set($$('.pathJack').map(j=>j.dataset.port));
+  for(const [i,[src,dst]] of project.cables.entries()){
+    const active=Studies.tracing?Studies.highlight([src,dst]):focus===src||focus===dst||traced.has(src)&&traced.has(dst);
+    path(pos.get(src),pos.get(dst),portInfo(src).type,active,false,i);
+  }
   if(pointerLine&&selected)path(pos.get(activePort),{x:pointerLine.x-base.left,y:pointerLine.y-base.top},selected.type,true,true);
   svg.innerHTML=cold.join('')+hot.join('');
 }
@@ -438,11 +479,11 @@ function dragSource(node,label){
   node.ondragend=()=>$$('.drop').forEach(n=>n.classList.remove('drop'));
 }
 function reveal(id){
-  requestAnimationFrame(()=>{
-    const node=document.getElementById('mod-'+id);
-    node?.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
-    node?.animate([{outline:'2px solid #a8f7c9'},{outline:'2px solid transparent'}],{duration:1300});
-  });
+  // Finish placing the newly rendered card before the next pointer event.
+  const node=document.getElementById('mod-'+id);
+  RackNav.expand(node);
+  node?.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+  node?.animate([{outline:'2px solid #a8f7c9'},{outline:'2px solid transparent'}],{duration:1300});
 }
 function addModule(type,shelf=focusShelf,before){
   let id;
@@ -626,7 +667,7 @@ function renderShelves(){
     const tray=el('div','tray');dropZone(tray,s.id);
     for(const m of list)tray.append(moduleCard(m));
     if(!list.length)tray.append(button('Drop a module here, or tap to browse the library',()=>{shelfFocus(s.id);toggleLibrary(true)},'emptyShelf'));
-    section.append(header,tray);parent.append(section);
+    section.append(header,tray);parent.append(section);RackNav.shelf(section);
     for(const m of list)if(m.type==='seq')paintSteps(m);
   }
   shelfFocus(focusShelf);
@@ -640,7 +681,7 @@ function refresh(){
   $('#levels').replaceChildren(knob(null,'intensity',true),knob(null,'master',true));
   $('#macros').replaceChildren(...project.macros.map(b=>knob(getModule(b.id),b.key,true,b.name)));
   $('#undo').disabled=!undoStack.length;$('#redo').disabled=!redoStack.length;
-  renderShelves();groupBar();Studies.render();queueWires();advanceLesson();if(typeof Tutorials!=='undefined')Tutorials.sync();
+  renderShelves();groupBar();Studies.render();queueWires();Lounge.perform();advanceLesson();if(typeof Tutorials!=='undefined')Tutorials.sync();
 }
 function toggleLibrary(open){
   document.body.classList.toggle('libOpen',open);$('#libraryToggle').setAttribute('aria-pressed',open);
